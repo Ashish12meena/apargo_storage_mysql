@@ -62,6 +62,29 @@ public class AuditContextProvider {
                 worker ? AuditChannel.WORKER : AuditChannel.API, requestId, traceId, null, null);
     }
 
+    /** The authenticated tenant's organization, from the MDC; null before authentication resolved it. */
+    public Long organizationId() {
+        return positiveId(MDC.get(MdcKeys.ORG_ID));
+    }
+
+    /** The authenticated tenant's project, from the MDC; null when there is none. */
+    public Long projectId() {
+        return positiveId(MDC.get(MdcKeys.PROJECT_ID));
+    }
+
+    private static Long positiveId(String value) {
+        String text = blankToNull(value);
+        if (text == null) {
+            return null;
+        }
+        try {
+            long id = Long.parseLong(text.trim());
+            return id > 0 ? id : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     private static String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value;
     }

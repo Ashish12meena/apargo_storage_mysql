@@ -252,6 +252,7 @@ keys, presigned URLs, request bodies, stack traces, credentials.
 | `STORAGE_TEARDOWN_COMPLETED` | Teardown handler: no live files remain | `SYSTEM/outbox-dispatch` | `STORAGE_TEARDOWN` | `[]` | `scope`, `filesRemoved`, `batches` |
 | `STORAGE_TEARDOWN_COMPLETED` (FAILURE) | Teardown dead-lettered | `SYSTEM/outbox-dispatch` | `STORAGE_TEARDOWN` | `[]` | `scope`, `filesRemoved`, `batches`, `attempts`; `error` |
 | `STORAGE_ORPHANS_RECLAIMED` | Orphan scan removed objects for a tenant (0 → no event) | `SYSTEM/reclaim-orphans` | — | `[]` | `reclaimedCount`, `storageProvider` |
+| `API_REQUEST_FAILED` | `GlobalExceptionHandler` answered a 5xx | request | — | `[]` | httpMethod, route (pattern), httpStatus; FAILURE; error.details: exception, rootCause, origin (first own frame); never the exception message (platform doc 39) |
 
 **Not audited:** reads (list, get, download-url, `/serve` streaming), 400 / 422
 validation errors, 404 / 409 / 507 pre-checks that changed nothing, idempotent

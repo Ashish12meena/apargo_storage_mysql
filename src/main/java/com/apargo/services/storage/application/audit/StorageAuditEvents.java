@@ -8,6 +8,7 @@ import com.apargo.services.storage.application.audit.AuditConstants.Fields;
 import com.apargo.services.storage.application.audit.AuditConstants.Metadata;
 import com.apargo.services.storage.common.audit.AuditContext;
 import com.apargo.services.storage.common.audit.AuditContextProvider;
+import com.apargo.services.storage.common.error.ErrorCode;
 import com.apargo.services.storage.config.properties.AuditProperties;
 import com.apargo.services.storage.domain.media.Media;
 import com.apargo.services.storage.domain.quota.Quota;
@@ -283,6 +284,32 @@ public class StorageAuditEvents {
                     .changes(List.of())
                     .metadata(Metadata.RECLAIMED_COUNT, reclaimedCount)
                     .metadata(Metadata.STORAGE_PROVIDER, storageProvider)
+                    .build();
+        });
+    }
+
+    // ───────────────────────────── REQUESTS ─────────────────────────────
+
+    /**
+     * A request this service answered with a 5xx. The caller sees only the
+     * generic message; this event says what failed and where, so the cause is
+     * found from the trace id without the server log (doc 39). No request body
+     * and no exception message.
+     *
+     * @param route the matched route pattern when there is one, so no media id or
+     *              storage key in the path reaches the audit trail
+     */
+    public void requestFailed(ErrorCode code, String method, String route, int httpStatus, Throwable failure) {
+        raise(StorageAuditEventType.API_REQUEST_FAILED, context -> {
+            Long orgId = contextProvider.organizationId();
+            return base(context, StorageAuditEventType.API_REQUEST_FAILED, AuditEventStatus.FAILURE)
+                    .orgId(orgId == null ? AuditEventDto.PLATFORM_ORG_ID : orgId)
+                    .projectId(contextProvider.projectId())
+                    .changes(List.of())
+                    .metadata(Metadata.HTTP_METHOD, method)
+                    .metadata(Metadata.ROUTE, route)
+                    .metadata(Metadata.HTTP_STATUS, httpStatus)
+                    .error(AuditErrorMapper.requestFailure(code, failure, context.traceId()))
                     .build();
         });
     }

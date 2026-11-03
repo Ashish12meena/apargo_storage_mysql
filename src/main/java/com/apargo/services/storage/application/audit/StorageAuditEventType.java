@@ -50,5 +50,8 @@ public enum StorageAuditEventType {
     STORAGE_TEARDOWN_COMPLETED,
 
     /** Stored objects with no database record were removed for a tenant. */
-    STORAGE_ORPHANS_RECLAIMED
+    STORAGE_ORPHANS_RECLAIMED,
+
+    /** Always FAILURE: a request this service answered with a 5xx (doc 39). */
+    API_REQUEST_FAILED
 }

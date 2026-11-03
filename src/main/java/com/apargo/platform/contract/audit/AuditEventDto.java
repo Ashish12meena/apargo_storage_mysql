@@ -54,6 +54,9 @@ public record AuditEventDto(
         metadata = metadata == null ? null : Collections.unmodifiableMap(new LinkedHashMap<>(metadata));
     }
 
+    /** {@code orgId} for platform-level data that belongs to no tenant. */
+    public static final long PLATFORM_ORG_ID = 0L;
+
     public static Builder builder() {
         return new Builder();
     }

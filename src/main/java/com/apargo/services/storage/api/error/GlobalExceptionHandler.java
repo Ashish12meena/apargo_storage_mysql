@@ -2,6 +2,7 @@ package com.apargo.services.storage.api.error;
 
 import com.apargo.services.storage.api.common.dto.response.ApiFieldError;
 import com.apargo.services.storage.api.common.dto.response.ApiResponse;
+import com.apargo.services.storage.application.audit.StorageAuditEvents;
 import com.apargo.services.storage.common.context.RequestContext;
 import com.apargo.services.storage.common.error.ErrorCode;
 import com.apargo.services.storage.common.error.FieldErrorCode;
@@ -39,6 +40,7 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -63,6 +65,9 @@ import java.util.Set;
  *       is invalid; details in {@code errors[]} with standard field codes.</li>
  * </ul>
  *
+ * <p>Every 5xx also raises an {@code API_REQUEST_FAILED} audit event carrying the
+ * exception class and the first frame in our code, never its message (doc 39).
+ *
  * <p>Full mapping table: docs/10-error-handling.md §3.
  */
 @RestControllerAdvice
@@ -73,6 +78,12 @@ public class GlobalExceptionHandler {
     private static final Set<ErrorCode> WARN_CODES = Set.of(
             ErrorCode.FORBIDDEN, ErrorCode.CONTENT_TYPE_MISMATCH, ErrorCode.IDEMPOTENCY_KEY_REUSED);
 
+    private final StorageAuditEvents audit;
+
+    public GlobalExceptionHandler(StorageAuditEvents audit) {
+        this.audit = audit;
+    }
+
     // ── Domain ─────────────────────────────────────────────────────────────
 
     @ExceptionHandler(DomainException.class)
@@ -80,6 +91,7 @@ public class GlobalExceptionHandler {
         ErrorCode code = ex.errorCode();
         if (code.httpStatus() >= 500) {
             log.error("{} [{}]: {}", code, code.httpStatus(), ex.getMessage(), ex);
+            auditServerError(code, ex, request);
         } else if (WARN_CODES.contains(code)) {
             log.warn("{} [{}]: {}", code, code.httpStatus(), ex.getMessage());
         } else {
@@ -289,10 +301,22 @@ public class GlobalExceptionHandler {
                     List.of(), request.getRequestURI()));
         }
         log.error("unexpected error", ex);
+        auditServerError(ErrorCode.INTERNAL_ERROR, ex, request);
         return error(ErrorCode.INTERNAL_ERROR, ErrorCode.INTERNAL_ERROR.defaultMessage(), request);
     }
 
     // ── helpers ────────────────────────────────────────────────────────────
+
+    /** A 5xx tells the caller nothing; the audit trail says what failed, findable by trace id. Never throws. */
+    private void auditServerError(ErrorCode code, Throwable failure, HttpServletRequest request) {
+        audit.requestFailed(code, request.getMethod(), route(request), code.httpStatus(), failure);
+    }
+
+    /** The matched route pattern, so no media id or storage key is audited; else the URI. */
+    private static String route(HttpServletRequest request) {
+        Object pattern = request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
+        return pattern != null ? pattern.toString() : request.getRequestURI();
+    }
 
     private ResponseEntity<ApiResponse<Void>> validationFailed(List<ApiFieldError> errors, HttpServletRequest request) {
         return ResponseEntity.status(ErrorCode.VALIDATION_FAILED.httpStatus()).body(envelope(

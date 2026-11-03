@@ -5,6 +5,9 @@ import com.apargo.platform.contract.audit.AuditErrorDto;
 import com.apargo.services.storage.common.error.ErrorCode;
 import com.apargo.services.storage.domain.exception.DomainException;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 /**
  * Maps a failure to the audit {@code error} block (Implementation Guide §9).
  *
@@ -30,6 +33,30 @@ public final class AuditErrorMapper {
         }
         return new AuditErrorDto(AuditErrorCategory.SYSTEM, ErrorCode.INTERNAL_ERROR.name(),
                 AuditConstants.Messages.SYSTEM_FAILURE, null, traceId);
+    }
+
+    /**
+     * The error block of a request answered with a 5xx: the code, the category's
+     * generic message, and where the failure came from — the exception's class,
+     * its root cause's class and the first frame in our code. Never the exception's
+     * message.
+     */
+    public static AuditErrorDto requestFailure(ErrorCode code, Throwable failure, String traceId) {
+        AuditErrorCategory category = categoryOf(code);
+        Map<String, Object> details = new LinkedHashMap<>();
+        if (failure != null) {
+            Throwable root = FailureOrigin.rootCause(failure);
+            details.put(AuditConstants.ErrorDetails.EXCEPTION, failure.getClass().getName());
+            if (root != failure) {
+                details.put(AuditConstants.ErrorDetails.ROOT_CAUSE, root.getClass().getName());
+            }
+            String origin = FailureOrigin.origin(failure);
+            if (origin != null) {
+                details.put(AuditConstants.ErrorDetails.ORIGIN, origin);
+            }
+        }
+        return new AuditErrorDto(category, code.name(), messageFor(category, code.defaultMessage()),
+                details.isEmpty() ? null : Map.copyOf(details), traceId);
     }
 
     /**

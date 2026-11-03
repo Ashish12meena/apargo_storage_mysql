@@ -64,8 +64,26 @@ public final class AuditConstants {
         public static final String DRIFT_BYTES = "driftBytes";
         public static final String RECLAIMED_COUNT = "reclaimedCount";
         public static final String STORAGE_PROVIDER = "storageProvider";
+        public static final String HTTP_METHOD = "httpMethod";
+        /** The matched route pattern, e.g. {@code /api/v1/media/{mediaId}}: no ids, no storage keys. */
+        public static final String ROUTE = "route";
+        public static final String HTTP_STATUS = "httpStatus";
 
         private Metadata() {
+        }
+    }
+
+    /** Keys of {@code error.details} on {@code API_REQUEST_FAILED}. Class names and one frame, never a message. */
+    public static final class ErrorDetails {
+
+        /** The exception's class name. */
+        public static final String EXCEPTION = "exception";
+        /** The deepest cause's class name, when it differs from {@link #EXCEPTION}. */
+        public static final String ROOT_CAUSE = "rootCause";
+        /** The first frame in our own code, {@code Class.method(File.java:line)}. */
+        public static final String ORIGIN = "origin";
+
+        private ErrorDetails() {
         }
     }
 
