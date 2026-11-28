@@ -279,7 +279,8 @@ public class MediaController {
      */
     @GetMapping
     @Operation(summary = "List media with cursor pagination",
-            description = "data = {items, pagination: {size, nextCursor, hasNext}}. Omit cursor for the first page.")
+            description = "data = {items, pagination: {size, nextCursor, hasNext}}. Omit cursor for the first page. "
+                    + "Each item carries url + urlExpiresAt (short-lived read link, for previews).")
     public ResponseEntity<ApiResponse<PageResponse<MediaResponse>>> list(
             @RequestParam(required = false)
             @OneOf(value = {"IMAGE", "VIDEO", "AUDIO", "DOCUMENT"}, ignoreCase = true) String type,

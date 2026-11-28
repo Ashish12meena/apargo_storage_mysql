@@ -61,19 +61,4 @@ public class MediaViewMapper {
                 media.createdAt(),
                 media.createdBy() == null ? null : String.valueOf(media.createdBy()));
     }
-
-    /** Metadata only, no presigned URL. Used where a URL would be wasted work. */
-    public MediaView toViewWithoutUrl(Media media) {
-        return new MediaView(
-                media.id() == null ? null : media.id().asString(),
-                media.originalFilename(),
-                media.contentType() == null ? null : media.contentType().detected(),
-                media.billableSize().value(),
-                media.mediaType() == null ? null : media.mediaType().name(),
-                media.status().name(),
-                media.checksum() == null ? null : media.checksum().sha256Hex(),
-                null, null,
-                media.createdAt(),
-                media.createdBy() == null ? null : String.valueOf(media.createdBy()));
-    }
 }

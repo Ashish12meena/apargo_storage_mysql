@@ -49,9 +49,10 @@ public class MediaQueryService implements QueryMediaUseCase {
     @Override
     @Transactional(readOnly = true)
     public PageView<MediaView> list(MediaListQuery query) {
-        // No presigned URL per row: minting one per item on a 100-item page is
-        // measurable work for a value most list callers never use.
-        return mediaRepository.search(query).map(viewMapper::toViewWithoutUrl);
+        // Each row carries its read URL so a media library can show previews
+        // without one extra call per item. Minting is local work only: a string
+        // for the LOCAL provider, an in-memory signature for S3 (no network call).
+        return mediaRepository.search(query).map(viewMapper::toView);
     }
 
     @Override
