@@ -284,6 +284,12 @@ security:
       # quota:overdraft: customers' inbound WhatsApp attachments are stored with
       # X-Quota-Policy: overdraft — counted against the quota, never refused by it.
       scopes: [media:read, media:write, quota:overdraft]
+    # The API gateway: every browser call to /api/v1/media/** and /api/v1/quota (gateway memory D57). Its
+    # GATEWAY_INTERNAL_API_KEY (or _STORAGE) holds the same value. Only what a user may do: no permanent
+    # delete (compliance erasure), no overdraft, no quota admin. The user is X-User-Id (audit actor).
+    - id: gateway
+      key: ${INTERNAL_API_KEY_GATEWAY:}
+      scopes: [media:read, media:write, media:delete, quota:read]
 
 
 # ─── Audit events ──────────────────────────────────────────────────────────
