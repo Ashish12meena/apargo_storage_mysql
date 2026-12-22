@@ -337,6 +337,23 @@ rate-limit:
   bandwidth-bytes-per-minute:
     upload-per-org: 5368709120
 
+# Service discovery (doc 106): registers as storage-service, so template, contact and messaging
+# find this service by name instead of a fixed address. Safe since ADR-010: a caller needs its API
+# key before any tenant header is read. Storage calls no other service, so it does not read the
+# registry.
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:true}
+    service-url:
+      defaultZone: ${EUREKA_DEFAULT_ZONE:http://146.88.24.123:8761/eureka/}
+    register-with-eureka: ${EUREKA_REGISTER_WITH_EUREKA:true}
+    fetch-registry: ${EUREKA_FETCH_REGISTRY:false}
+  instance:
+    # The address the callers reach: the IP, not a host name they may not resolve.
+    prefer-ip-address: ${EUREKA_PREFER_IP_ADDRESS:true}
+    # Unique per running copy, so two copies never overwrite each other's entry (doc 106 section F).
+    instance-id: ${spring.application.name}:${random.value}
+
 management:
   endpoints:
     web:

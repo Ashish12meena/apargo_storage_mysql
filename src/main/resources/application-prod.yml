@@ -22,6 +22,12 @@ spring:
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
 
+# No default in production: a service that registers nowhere cannot be found by its callers.
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_DEFAULT_ZONE}
+
 audit:
   enabled: true                  # fixed in production; not overridable by AUDIT_ENABLED
   environment: ${AUDIT_ENVIRONMENT:production}   # set to 'staging' on staging

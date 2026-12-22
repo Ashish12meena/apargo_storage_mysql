@@ -97,8 +97,11 @@ S3-to-service inside the same region, and it buys a clean ownership boundary.
 
 ### 2.4 Eureka
 
-Service discovery, opt-in via the `eureka` Maven profile. Registration means this
-service is reachable from inside the mesh — which is exactly why an unauthenticated
+Service discovery, part of the normal build. The service registers as
+`storage-service` with a unique instance id, so other services find it by name
+instead of a fixed URL (see `docs/106-feign-eureka-communication-guide.md`). It does
+not fetch the registry: storage calls no other service through Eureka.
+Registration means this service is reachable from inside the mesh — which is exactly why an unauthenticated
 header-trust model was unsafe, and why the API key is required before tenant
 headers are read at all.
 
