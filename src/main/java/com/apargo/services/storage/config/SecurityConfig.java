@@ -3,6 +3,7 @@ package com.apargo.services.storage.config;
 import com.apargo.services.storage.api.error.ErrorResponseWriter;
 import com.apargo.services.storage.api.security.ApiKeyAuthenticator;
 import com.apargo.services.storage.api.security.InternalCallerFilter;
+import com.apargo.services.storage.api.security.ProfileImageUserFilter;
 import com.apargo.services.storage.api.security.TenantContextFilter;
 import com.apargo.services.storage.config.properties.CorsProperties;
 import com.apargo.services.storage.config.properties.RateLimitProperties;
@@ -31,6 +32,7 @@ import org.springframework.web.filter.CorsFilter;
  *   2 RequestLoggingFilter   access log; wraps the three below so rejections log
  *   3 InternalCallerFilter   guards /internal/**
  *   4 TenantContextFilter    authenticated principal for /api/**
+ *   4 ProfileImageUserFilter the acting user for /api/v1/profile-images (no tenant)
  *   5 RateLimitFilter        keys on the authenticated tenant, not a spoofable header
  * </pre>
  *
@@ -144,6 +146,14 @@ public class SecurityConfig {
             ApiKeyAuthenticator authenticator, ErrorResponseWriter errorWriter, MeterRegistry meters) {
         var registration = new FilterRegistrationBean<>(
                 new TenantContextFilter(authenticator, errorWriter, meters));
+        registration.setOrder(4);
+        return registration;
+    }
+
+    @Bean
+    public FilterRegistrationBean<ProfileImageUserFilter> profileImageUserFilterRegistration(
+            ApiKeyAuthenticator authenticator, ErrorResponseWriter errorWriter) {
+        var registration = new FilterRegistrationBean<>(new ProfileImageUserFilter(authenticator, errorWriter));
         registration.setOrder(4);
         return registration;
     }

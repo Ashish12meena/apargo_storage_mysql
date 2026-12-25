@@ -61,6 +61,7 @@ public class TenantContextFilter extends OncePerRequestFilter {
         String path = request.getRequestURI();
         return path.startsWith("/actuator")
                 || path.startsWith(ApiPaths.INTERNAL)      // handled by InternalCallerFilter
+                || ProfileImageUserFilter.covers(path)     // user scope, no tenant
                 || path.startsWith("/swagger-ui")
                 || path.startsWith("/v3/api-docs");
     }

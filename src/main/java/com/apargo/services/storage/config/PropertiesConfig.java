@@ -5,6 +5,7 @@ import com.apargo.services.storage.config.properties.AuditProperties;
 import com.apargo.services.storage.config.properties.CorsProperties;
 import com.apargo.services.storage.config.properties.MediaValidationProperties;
 import com.apargo.services.storage.config.properties.OutboxProperties;
+import com.apargo.services.storage.config.properties.ProfileImageProperties;
 import com.apargo.services.storage.config.properties.QuotaProperties;
 import com.apargo.services.storage.config.properties.RateLimitProperties;
 import com.apargo.services.storage.config.properties.RequestLoggingProperties;
@@ -38,6 +39,7 @@ import org.springframework.context.annotation.Configuration;
         MediaValidationProperties.class,
         ScanningProperties.class,
         QuotaProperties.class,
+        ProfileImageProperties.class,
         SecurityProperties.class,
         CorsProperties.class,
         RateLimitProperties.class,

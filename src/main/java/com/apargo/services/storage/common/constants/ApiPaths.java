@@ -16,6 +16,9 @@ public final class ApiPaths {
     public static final String MEDIA = API_V1 + "/media";
     public static final String QUOTA = API_V1 + "/quota";
 
+    /** Users' profile pictures: user scope, no organisation or project. Links to it are stored by Auth. */
+    public static final String PROFILE_IMAGES = API_V1 + "/profile-images";
+
     /** FROZEN — persisted downstream. */
     public static final String MEDIA_SERVE = MEDIA + "/serve";
 

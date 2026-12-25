@@ -282,6 +282,21 @@ and a saturated stream pool is `503 SERVICE_UNAVAILABLE` + `Retry-After: 5`. Beh
 ownership check added, `Range` and `ETag` supported, `Cache-Control` becomes
 `private, max-age=300`, `Content-Disposition: attachment` added.
 
+### `/api/v1/profile-images` — users' profile pictures
+
+User scope: no `X-Org-Id` / `X-Project-Id`, no quota, no `media` row, no table. Auth keeps which picture a user
+has (`avatar_media_id`, `avatar_url`); storage keeps the file as `profile-images/{id}`.
+
+| Call | Caller | Result |
+|---|---|---|
+| `POST` (multipart `file`) | the user in `X-User-Id`, written by the gateway | `201` `{mediaId, url}`; JPG, PNG or WebP by content, max 2 MB |
+| `GET /{id}` | public | the image, cached for a day |
+| `DELETE /{id}` | the user who uploaded it | `204`, also when already gone; another user's is `404` |
+
+The id is `{random}-{signature}.{ext}`; the signature is an HMAC of the random part and the user id
+(`profile-image.secret`), so ownership is checked without a table and the public link does not show the user id.
+`X-Idempotency-Key` is not used: a repeated upload only leaves one more small file.
+
 ### `GET /api/v1/quota` — NEW
 
 `200` → `QuotaResponse` for the caller's own tenant. Today tenants cannot see their

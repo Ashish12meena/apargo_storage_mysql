@@ -220,6 +220,16 @@ media:
     # makes scan latency visible to every reader, so it is a deployment policy.
     block-download-until-scanned: ${MEDIA_SCANNING_BLOCK_DOWNLOAD:false}
 
+# Users' profile pictures (/api/v1/profile-images): user scope, no quota, no table. Without both the secret and
+# the base URL, upload and delete answer 503; everything else in this service works.
+profile-image:
+  # Signs the owner into the image id, at least 32 characters. If it changes, existing pictures still show but
+  # their owners can no longer delete them.
+  secret: ${PROFILE_IMAGE_SECRET:}
+  # Public address of the API gateway; every picture link starts with it and is stored by Auth.
+  base-url: ${PROFILE_IMAGE_BASE_URL:}
+  max-bytes: ${PROFILE_IMAGE_MAX_BYTES:2097152}   # 2 MB
+
 quota:
   upload-session-ttl: PT30M
   delete-grace-period: P7D
@@ -333,6 +343,9 @@ rate-limit:
     # New: the predecessor's limiter recognised only /upload and /media/{id}, so
     # the one route streaming unbounded bytes fell to a shared default bucket.
     serve-per-project:  { capacity: 500,  refill-tokens: 500,  refill-period: PT1M }
+    # Profile pictures count against no quota, so the number of uploads is what bounds them.
+    profile-image-upload-per-user: { capacity: 10, refill-tokens: 10, refill-period: PT1H }
+    profile-image-delete-per-user: { capacity: 30, refill-tokens: 30, refill-period: PT1H }
     anonymous-per-ip:   { capacity: 20,   refill-tokens: 20,   refill-period: PT1M }
   bandwidth-bytes-per-minute:
     upload-per-org: 5368709120

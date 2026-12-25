@@ -1,6 +1,7 @@
 package com.apargo.services.storage.infrastructure.ratelimit;
 
 import com.apargo.services.storage.api.error.ErrorResponseWriter;
+import com.apargo.services.storage.api.security.ProfileImageUserFilter;
 import com.apargo.services.storage.api.security.TenantContext;
 import com.apargo.services.storage.api.security.TenantPrincipal;
 import com.apargo.services.storage.application.port.out.RateLimiterPort;
@@ -71,7 +72,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
         // The tenant-facing single-file routes remain limited; only this path is
         // exempt.
         String path = request.getRequestURI();
-        return path.startsWith("/actuator") || path.startsWith(ApiPaths.MEDIA_UPLOAD_BATCH);
+        // Public profile images arrive through the gateway, so every viewer has the gateway's IP here and
+        // would share one bucket. The gateway limits them per real client IP.
+        return path.startsWith("/actuator") || path.startsWith(ApiPaths.MEDIA_UPLOAD_BATCH)
+                || (ProfileImageUserFilter.covers(path) && ProfileImageUserFilter.isRead(request));
     }
 
     @Override
@@ -109,6 +113,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private String resolveRule(HttpServletRequest request) {
         String path = request.getRequestURI();
         String method = request.getMethod();
+        if (ProfileImageUserFilter.covers(path)) {
+            return "DELETE".equals(method) ? "profile-image-delete-per-user" : "profile-image-upload-per-user";
+        }
         if (path.startsWith(ApiPaths.MEDIA_SERVE)) {
             return "serve-per-project";
         }
@@ -132,6 +139,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
      * {@code X-Forwarded-For} verbatim, so any caller could spoof a fresh bucket.
      */
     private String resolveKey(HttpServletRequest request, String ruleName) {
+        if (request.getAttribute(ProfileImageUserFilter.USER_ID) instanceof Long userId) {
+            return "u:" + userId + ":" + ruleName;
+        }
         TenantPrincipal principal = TenantContext.getOrNull();
         if (principal == null) {
             var ctx = RequestContext.get();
