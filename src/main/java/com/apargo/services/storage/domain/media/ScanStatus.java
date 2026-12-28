@@ -1,6 +1,6 @@
 package com.apargo.services.storage.domain.media;
 
-/** Malware-scan outcome. Column ships in Phase 2; the scanner arrives in Phase 4. */
+/** Malware-scan outcome. {@code SKIPPED} while no scanner is configured. */
 public enum ScanStatus {
     SKIPPED,
     PENDING,

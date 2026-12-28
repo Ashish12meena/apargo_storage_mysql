@@ -19,15 +19,8 @@ import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Tenant offboarding.
- *
- * <p>Accepting the request is synchronous and cheap: one outbox row. The work
- * itself runs in bounded batches through {@code TenantTeardownHandler}, because an
- * organisation teardown can span millions of objects and must not run inside a
- * request.
- *
- * <p>Unlike the predecessor's {@code deleteByOrgAndProject}, this releases quota
- * and removes the stored objects.
+ * Tenant offboarding. Accepting the request writes one outbox row; {@code TenantTeardownHandler} does the
+ * work in bounded batches, because a teardown can span millions of files.
  */
 @Service
 @Slf4j

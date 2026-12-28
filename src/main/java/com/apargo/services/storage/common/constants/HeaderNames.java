@@ -1,11 +1,8 @@
 package com.apargo.services.storage.common.constants;
 
 /**
- * HTTP header names used across the service (company API Standard §1–§2).
- *
- * <p>Names shared with the other services are spelled exactly as in
- * template-service ({@code ApiHeaders} / {@code InternalHeaders}); changing one
- * is a cross-service change.
+ * HTTP header names used across the service. Names shared with the other services are spelled exactly as
+ * there; changing one is a cross-service change.
  */
 public final class HeaderNames {
 
@@ -31,12 +28,8 @@ public final class HeaderNames {
     public static final String INTERNAL_CALLER = "X-Internal-Caller";
 
     /**
-     * Tenant scope for the request.
-     *
-     * <p>Trusted ONLY because the caller was authenticated by API key first. An
-     * unauthenticated request never reaches the point where they are read. A
-     * caller pinned to a fixed tenant ({@code security.clients[].fixed-org-id})
-     * has these ignored entirely. See docs/09-security.md §2.
+     * Tenant scope for the request. Read only after the caller is authenticated by API key (when that is
+     * on). A client pinned to a fixed tenant ({@code security.clients[].fixed-org-id}) has them ignored.
      */
     public static final String ORG_ID = "X-Org-Id";
 

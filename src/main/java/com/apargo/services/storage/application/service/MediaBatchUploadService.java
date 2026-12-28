@@ -25,28 +25,15 @@ import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Collapses N single-file uploads into one request.
+ * Collapses N single-file uploads into one request. It contains no upload logic: every file goes through
+ * {@link UploadMediaUseCase#uploadProxied}, the same path as {@code POST /upload}.
  *
- * <p>This class contains NO upload logic. It is a loop, a try/catch, two counters
- * and a result envelope; every file goes through {@link UploadMediaUseCase#uploadProxied}
- * — the same validation, inspection, quota reservation, storage write and
- * activation that {@code POST /upload} uses. That is not a claim to be verified by
- * reading two implementations and comparing them; it is the only implementation
- * there is.
+ * <p><b>Sequential, deliberately.</b> Files in a batch share a tenant, so parallel workers would wait on the
+ * same quota row anyway, would not see the request's {@code ThreadLocal}s, and would take several
+ * connections per request from a small pool.
  *
- * <p><b>Sequential, deliberately.</b> Files in a batch share a tenant, so their
- * quota reservations contend on the same row and parallel workers would serialise
- * on that lock anyway. Request-scoped context lives in {@code ThreadLocal}s that a
- * worker pool would not see. And the connection pool (30) sits far below the
- * servlet thread count (200) on the assumption that requests do not each hold
- * several connections — concurrent batches are the fastest route to exhausting it.
- * The win is one HTTP request instead of N, and that is delivered by this endpoint
- * existing rather than by concurrency inside it.
- *
- * <p><b>Per-file idempotency, not batch atomicity.</b> A replayed batch re-serves
- * what already completed and re-runs what did not, creating no duplicate records.
- * It is not a transaction: a batch that half-succeeded stays half-succeeded. See
- * docs/17-risks-assumptions.md.
+ * <p><b>Idempotent per file, not atomic.</b> A batch that half-succeeded stays half-succeeded; each file has
+ * its own key.
  */
 @Service
 @Slf4j

@@ -5,10 +5,8 @@ import com.apargo.services.storage.application.port.in.command.RestoreMediaComma
 import com.apargo.services.storage.application.port.in.result.MediaView;
 
 /**
- * Deletion — the operation this service is named for and which the predecessor
- * never exposed. Soft delete and physical removal are separate steps: deleting
- * inside the request transaction risks a rollback after the object is already
- * gone, which is unrecoverable.
+ * Deletion. Soft delete and physical removal are separate steps: deleting the file inside the request
+ * transaction risks a rollback after the file is already gone.
  */
 public interface DeleteMediaUseCase {
 

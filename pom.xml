@@ -100,7 +100,7 @@
         </dependency>
 
         <!-- ── Redis: rate limiting and caching ONLY. Never a source of
-             truth. See docs/adr/ADR-007 and ADR-008. ──────────────────────- -->
+             truth. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-redis</artifactId>
@@ -121,7 +121,7 @@
             <artifactId>sts</artifactId>
         </dependency>
 
-        <!-- ── Content inspection: magic-byte detection (docs/09 §5) ──────── -->
+        <!-- ── Content inspection: magic-byte detection ──────── -->
         <dependency>
             <groupId>org.apache.tika</groupId>
             <artifactId>tika-core</artifactId>
@@ -135,8 +135,7 @@
         </dependency>
         <!--
           Registers this service in Eureka as storage-service, so template, contact and messaging
-          find it by name (docs 106). Safe since ADR-010: a caller needs its API key before any
-          tenant header is read, so being listed lets nobody act as a tenant.
+          find it by name.
         -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>

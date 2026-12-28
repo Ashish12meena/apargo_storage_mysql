@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
  * Business code never reads headers or the MDC for audit; the event factory asks
  * this class.
  *
- * <p>Resolution, first match wins (Audit Events Implementation Guide §6):
+ * <p>Resolution, first match wins:
  * <pre>
  *   scheduled job (jobName)                    SYSTEM  / job name   WORKER
  *   X-User-Id present                          USER    / user id    WEB  (WORKER on a pool thread)

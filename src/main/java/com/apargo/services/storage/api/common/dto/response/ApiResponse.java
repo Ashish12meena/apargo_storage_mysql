@@ -10,30 +10,21 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * The single response wrapper for every JSON body, success or error
- * (company API Standard §4). Same shape as template-service's
- * {@code ApiEnvelope}, so one client function handles both services.
+ * The single response wrapper for every JSON body, success or error. The same shape in every service,
+ * so one client function handles them all.
  *
  * <pre>
  * { "success", "status", "code", "message", "data", "errors", "meta": { "requestId", "traceId", "timestamp", "path"? } }
  * </pre>
  *
- * <h2>Invariants, enforced by construction</h2>
  * <ul>
- *   <li>{@code status} equals the HTTP status and {@code success} is true
- *       exactly for 2xx: both come from the one status the caller also puts on
- *       the response ({@link com.apargo.services.storage.api.common.Responses},
- *       {@code GlobalExceptionHandler}, {@code ErrorResponseWriter}).</li>
- *   <li>Success has {@code code = "SUCCESS"} and {@code errors = []}; error has
- *       {@code data = null} and {@code meta.path}.</li>
+ *   <li>{@code status} equals the HTTP status and {@code success} is true exactly for 2xx.</li>
+ *   <li>Success has {@code code = "SUCCESS"} and {@code errors = []}; an error has {@code data = null}
+ *       and {@code meta.path}.</li>
  * </ul>
  *
- * <p>{@code @JsonInclude(ALWAYS)}: {@code data: null} and {@code errors: []} are
- * part of the contract and must be present; payload DTOs inside {@code data}
- * keep their own inclusion rules.
- *
- * <p>Replaces the pre-standard {@code {status: "SUCCESS"|"ERROR", message, data,
- * error, traceId}} envelope (ADR-015).
+ * <p>{@code @JsonInclude(ALWAYS)}: {@code data: null} and {@code errors: []} are part of the contract.
+ * Payload DTOs inside {@code data} keep their own inclusion rules.
  */
 @JsonInclude(JsonInclude.Include.ALWAYS)
 @JsonPropertyOrder({"success", "status", "code", "message", "data", "errors", "meta"})

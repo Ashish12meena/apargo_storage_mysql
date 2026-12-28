@@ -38,21 +38,12 @@ import java.util.concurrent.Semaphore;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * {@code /api/v1/media/serve/**} — streams objects from the LOCAL provider.
+ * {@code /api/v1/media/serve/**}: streams files kept by the local provider.
  *
- * <p>FROZEN ROUTE. Absolute URLs built from this path are persisted in another
- * service's database, so the path may never move. Behaviour may improve.
+ * <p>FROZEN ROUTE: other services and Meta hold absolute URLs built from this path, so it may never move.
  *
- * <p>A documented exception to the response wrapper (API Standard §4): success
- * is the file itself ({@code 200}/{@code 206}/{@code 304}). Errors still use
- * the standard wrapper.
- *
- * <p>Everything below was missing in the predecessor and each absence was a real
- * defect: no ownership check at all (the route was explicitly excluded from the
- * context interceptor, so a guessed UUID read any tenant's file), no
- * {@code Range} support (so video — a named use case — could not be seeked),
- * {@code Cache-Control: public, max-age=86400} on tenant documents, no
- * {@code Content-Disposition}, and unbounded concurrent streams off local disk.
+ * <p>Success is the file itself ({@code 200}/{@code 206}/{@code 304}), not the JSON wrapper; errors use the
+ * wrapper.
  */
 @RestController
 @RequestMapping(ApiPaths.MEDIA_SERVE)
@@ -89,8 +80,7 @@ public class MediaServeController {
 
         StorageKey key = extractKey(request);
 
-        // The ownership check the predecessor never had. A leaked or guessed key
-        // is useless without a token for the owning tenant.
+        // A leaked or guessed key finds nothing unless the request is for the owning tenant.
         Media media = mediaRepository.findByStorageKeyForTenant(key, principal.tenant())
                 .orElseThrow(() -> new MediaNotFoundException("no media at key for " + principal.tenant()));
         if (!media.isReadable()) {
@@ -111,7 +101,7 @@ public class MediaServeController {
             throw new ServiceBusyException("all " + MAX_CONCURRENT_STREAMS + " stream permits in use");
         }
         try {
-            // Not audited: a download is a read (Audit Events Implementation Guide §1).
+            // Not audited: a download is a read.
             return rangeHeader == null
                     ? full(media, object, etag)
                     : partial(media, object, etag, rangeHeader);
@@ -168,8 +158,7 @@ public class MediaServeController {
         String filename = media.originalFilename();
         return builder
                 .eTag(etag)
-                // private, not public: the predecessor let any intermediate proxy
-                // cache a tenant's document for 24 hours with no invalidation path.
+                // private: an intermediate proxy must not cache a tenant's document.
                 .cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePrivate())
                 .header(HttpHeaders.CONTENT_TYPE, object.contentType())
                 .header("X-Content-Type-Options", "nosniff")

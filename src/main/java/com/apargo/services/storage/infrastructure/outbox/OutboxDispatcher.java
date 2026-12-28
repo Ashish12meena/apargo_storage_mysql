@@ -18,13 +18,10 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * Polls the outbox and hands events to registered handlers.
  *
- * <p>At-least-once delivery, so every handler must be idempotent. After the
- * attempt limit a row moves to {@code FAILED} and alerts — a real dead-letter
- * path, which the predecessor's fire-and-forget WhatsApp push did not have: a
- * failed push was logged, swallowed, and afterwards undiscoverable.
+ * <p>At-least-once delivery, so every handler must be idempotent. After the attempt limit a row moves to
+ * {@code FAILED} and is logged at ERROR.
  *
- * <p>Runs on every replica; {@code FOR UPDATE SKIP LOCKED} makes that useful
- * rather than merely safe.
+ * <p>Runs on every replica: {@code FOR UPDATE SKIP LOCKED} lets them share the work.
  */
 @Component
 @Slf4j

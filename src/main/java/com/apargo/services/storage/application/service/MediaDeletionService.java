@@ -72,9 +72,7 @@ public class MediaDeletionService implements DeleteMediaUseCase {
         Instant now = clock.now();
         Long actorId = command.actor() == null ? null : command.actor().userIdAsLong();
 
-        // permanent=true now actually means immediate. Previously the parameter was
-        // accepted, the scope was checked, and the reaper applied the grace period
-        // anyway, because there was nowhere to record the intent.
+        // permanent = purge at once; otherwise the file can be restored until the grace period ends.
         Instant purgeAfter = command.permanent()
                 ? now
                 : now.plus(quotaProperties.deleteGracePeriod());

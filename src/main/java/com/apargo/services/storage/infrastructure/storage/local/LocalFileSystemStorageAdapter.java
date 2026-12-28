@@ -23,13 +23,8 @@ import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Implements {@link StoragePort} against a local directory. DEVELOPMENT ONLY.
- *
- * <p>Not a production option, and the constraint is ENFORCED at startup rather
- * than documented (ADR-005): two replicas without a shared volume means uploads to
- * one pod 404 on the other. Docker Compose uses MinIO so the normal development
- * path exercises the same S3 code as production; this adapter exists only for a
- * no-container run.
+ * Implements {@link StoragePort} against a local directory. For one running copy only: a second one without
+ * a shared volume could not see the first one's files. The prod profile selects S3 instead.
  */
 @Slf4j
 public class LocalFileSystemStorageAdapter implements StoragePort {
@@ -62,10 +57,8 @@ public class LocalFileSystemStorageAdapter implements StoragePort {
     }
 
     /**
-     * Writes to a temp file then moves atomically, so a partially-written file is
-     * never visible under its final name. CREATE_NEW on the move target makes a key
-     * collision an error rather than silent data loss — the predecessor used
-     * REPLACE_EXISTING.
+     * Writes to a temp file then moves atomically, so a partly written file is never visible under its final
+     * name. An existing file at the key is an error, never overwritten.
      */
     @Override
     public StoredObject put(InputStream content, PutRequest request) {

@@ -2,13 +2,7 @@ package com.apargo.services.storage.application.port.in.result;
 
 import java.time.Instant;
 
-/**
- * Read model for a media item.
- *
- * <p>Carries NO storage key. The predecessor returned it as {@code storedFilename}
- * and accepted it back on {@code /public-url} with no ownership check, which is
- * what made a leaked key a cross-tenant read.
- */
+/** Read model for a media item. Carries no storage key: a key must never leave the service. */
 public record MediaView(
         String id,
         String originalFilename,

@@ -34,11 +34,7 @@ public class MediaDtoMapper {
                 view.createdBy());
     }
 
-    /**
-     * Cursor page (API Standard §5): {@code {items, pagination: {size, nextCursor, hasNext}}}.
-     *
-     * @param size the page size actually used (after the query clamps it)
-     */
+    /** @param size the page size actually used (after the query clamps it) */
     public PageResponse<MediaResponse> toPageResponse(PageView<MediaView> page, int size) {
         return new PageResponse<>(page.items().stream().map(this::toResponse).toList(),
                 new PageResponse.CursorPagination(size, page.hasMore() ? page.nextCursor() : null, page.hasMore()));

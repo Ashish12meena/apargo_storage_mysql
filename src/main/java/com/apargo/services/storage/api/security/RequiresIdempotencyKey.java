@@ -7,9 +7,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks a create operation that must carry {@code X-Idempotency-Key}
- * (API Standard §1). Enforced by {@link IdempotencyKeyInterceptor}; the replay
- * itself is done by {@code IdempotencyGuard} in the application layer.
+ * Marks a create operation that must carry {@code X-Idempotency-Key}. Enforced by
+ * {@link IdempotencyKeyInterceptor}; {@code IdempotencyGuard} does the replay.
  */
 @Documented
 @Target(ElementType.METHOD)

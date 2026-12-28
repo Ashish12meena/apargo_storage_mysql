@@ -26,16 +26,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * {@code /internal/quota} — provisioning, called by the organisation service.
+ * {@code /internal/quota}: provisioning, called by the organisation service. {@code InternalCallerFilter}
+ * authenticates the caller.
  *
- * <p>Payload shapes are preserved from the predecessor; responses use the
- * standard wrapper. Authentication is enforced upstream by
- * {@code InternalCallerFilter}.
- *
- * <p><b>Documented exception to "tenant only from headers":</b> this is an admin
- * surface. The org/project in the path or body is the TARGET resource being
- * provisioned, not the tenant the caller acts for, so it stays in the resource
- * identity (path) and payload.
+ * <p>The org and project in the path or body are the TARGET being provisioned, not the tenant the caller
+ * acts for. That is why they are not read from the tenant headers here.
  */
 @RestController
 @RequestMapping(ApiPaths.INTERNAL_QUOTA)

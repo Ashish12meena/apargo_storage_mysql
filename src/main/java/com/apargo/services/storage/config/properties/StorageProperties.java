@@ -11,9 +11,7 @@ import org.springframework.validation.annotation.Validated;
 /**
  * {@code storage.*}
  *
- * <p>{@code accessKey} and {@code secretKey} are deliberately ABSENT from this
- * schema so they cannot be set even intentionally. S3 access uses an instance role
- * (IRSA). The predecessor committed a live key pair in {@code application-storage.yml}.
+ * <p>There is deliberately no access key or secret key: S3 access uses an instance role.
  */
 @Validated
 @ConfigurationProperties(prefix = "storage")
@@ -36,16 +34,8 @@ public record StorageProperties(
         @DefaultValue("20") @Min(1) int maxFilesPerBatch) {
 
     /**
-     * Direct client-to-storage upload.
-     *
-     * <p>OFF by default. This service targets small files — WhatsApp media around
-     * 16 MB and smaller application assets — and at that size the proxied path is a
-     * single round trip that costs the client nothing and the service very little.
-     * The three-call protocol only earns its complexity when file size starts
-     * dominating request duration (ADR-004, revised).
-     *
-     * <p>The machinery stays wired so raising a limit for one tenant is a YAML flip
-     * rather than a re-architecture: enable this, set the threshold, done.
+     * Direct client-to-storage upload, OFF by default: at around 16 MB per file, one request through this
+     * service is simpler than the three-call protocol. It needs an S3-compatible provider.
      */
     public record PresignedUploadProperties(
             boolean enabled,

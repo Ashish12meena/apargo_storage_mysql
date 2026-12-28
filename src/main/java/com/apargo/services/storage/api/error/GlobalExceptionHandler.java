@@ -50,25 +50,20 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Exception → HTTP, in the standard error wrapper (API Standard §6). The single
- * place a status code is chosen.
+ * Exception to HTTP, in the standard error wrapper. The single place a status code is chosen.
  *
  * <ul>
- *   <li><b>{@link DomainException}</b> — every one carries an {@link ErrorCode},
- *       and the code carries its HTTP status, so one handler renders them all.
- *       Client text is {@link DomainException#clientMessage()}; the internal
- *       message goes only to the log (the predecessor leaked storage keys in
- *       404 bodies by echoing {@code getMessage()}).</li>
- *   <li><b>400 {@code BAD_REQUEST}</b> — the request can't be read: unparseable
- *       body, missing or unusable header.</li>
- *   <li><b>422 {@code VALIDATION_FAILED}</b> — the request was read but a field
- *       is invalid; details in {@code errors[]} with standard field codes.</li>
+ *   <li><b>{@link DomainException}</b>: carries an {@link ErrorCode}, and the code carries its HTTP status.
+ *       The client gets {@link DomainException#clientMessage()}; the internal message, which may hold a
+ *       storage key, goes only to the log.</li>
+ *   <li><b>400 {@code BAD_REQUEST}</b>: the request can't be read (unparseable body, missing or unusable
+ *       header).</li>
+ *   <li><b>422 {@code VALIDATION_FAILED}</b>: the request was read but a field is invalid; details in
+ *       {@code errors[]}.</li>
  * </ul>
  *
- * <p>Every 5xx also raises an {@code API_REQUEST_FAILED} audit event carrying the
- * exception class and the first frame in our code, never its message (doc 39).
- *
- * <p>Full mapping table: docs/10-error-handling.md §3.
+ * <p>Every 5xx also raises an {@code API_REQUEST_FAILED} audit event with the exception class and the
+ * first frame in our code, never its message.
  */
 @RestControllerAdvice
 @Slf4j

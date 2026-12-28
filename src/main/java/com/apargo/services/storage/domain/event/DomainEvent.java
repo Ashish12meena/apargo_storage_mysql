@@ -4,7 +4,7 @@ import java.time.Instant;
 
 /**
  * Something that happened, written to the outbox in the SAME transaction as the
- * state change that produced it (ADR-006).
+ * state change that produced it.
  *
  * <p>Payloads carry IDENTIFIERS only — never file bytes, presigned URLs, or
  * credentials. A URL in a payload is a capability sitting in a table that outlives

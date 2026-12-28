@@ -1,36 +1,20 @@
 package com.apargo.services.storage.common.error;
 
 /**
- * Stable, machine-readable result codes for the {@code code} field of the
- * response wrapper (company API Standard §6). PART OF THE PUBLIC CONTRACT.
+ * Stable, machine-readable result codes for the {@code code} field of the response wrapper. PART OF THE
+ * PUBLIC CONTRACT.
  *
- * <p>Each code carries the HTTP status it is returned with, so the status and
- * the code can never disagree and the exception handler needs no status table:
- * a {@code DomainException} names its code and the response follows from it.
+ * <p>Each code carries its HTTP status, so the two can never disagree. General codes ({@code BAD_REQUEST},
+ * {@code VALIDATION_FAILED}, ...) are handled by clients by status; {@code <RESOURCE>_<PROBLEM>} codes are
+ * for cases a client may handle specifically.
  *
- * <p>Two groups:
- * <ul>
- *   <li>the standard's shared vocabulary ({@code BAD_REQUEST},
- *       {@code VALIDATION_FAILED}, ...), which clients handle generically by
- *       HTTP status;</li>
- *   <li>{@code <RESOURCE>_<PROBLEM>} codes for cases a client may handle
- *       specifically.</li>
- * </ul>
+ * <p>The default message is what reaches the caller. It must never contain a bucket name, filesystem path,
+ * storage key, SQL fragment, or upstream body.
  *
- * <p>The default message is what reaches the caller. It must never contain a
- * bucket name, filesystem path, storage key, SQL fragment, or upstream body.
- *
- * <p><b>Per-file batch results</b> ({@code results[].error.code}) use the same
- * names. template-service branches on {@code QUOTA_EXCEEDED},
- * {@code QUOTA_NOT_PROVISIONED}, {@code CONTENT_TYPE_NOT_ALLOWED},
- * {@code CONTENT_TYPE_MISMATCH}, {@code MEDIA_TOO_LARGE},
- * {@code BATCH_ITEM_SKIPPED} and {@code INTERNAL_ERROR}: never rename those.
- *
- * <p>Renamed when the standard was adopted (2026-09-24, see ADR-015):
- * {@code REQUEST_INVALID} → {@code BAD_REQUEST} / {@code VALIDATION_FAILED},
- * {@code ACCESS_DENIED} → {@code FORBIDDEN},
- * {@code REQUEST_IN_PROGRESS} → {@code IDEMPOTENCY_KEY_IN_PROGRESS},
- * {@code DEPENDENCY_UNAVAILABLE} → {@code DEPENDENCY_FAILURE}.
+ * <p>Per-file batch results ({@code results[].error.code}) use the same names. template-service branches on
+ * {@code QUOTA_EXCEEDED}, {@code QUOTA_NOT_PROVISIONED}, {@code CONTENT_TYPE_NOT_ALLOWED},
+ * {@code CONTENT_TYPE_MISMATCH}, {@code MEDIA_TOO_LARGE}, {@code BATCH_ITEM_SKIPPED} and
+ * {@code INTERNAL_ERROR}: never rename those.
  */
 public enum ErrorCode {
 

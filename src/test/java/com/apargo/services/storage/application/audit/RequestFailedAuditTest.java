@@ -24,7 +24,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** What the audit trail says about a request answered with a 5xx (doc 39). */
+/** What the audit trail says about a request answered with a 5xx. */
 class RequestFailedAuditTest {
 
     private static final String ROUTE = "/api/v1/media/{mediaId}";

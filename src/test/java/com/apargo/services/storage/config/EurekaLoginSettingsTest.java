@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * eureka-server asks for a login. platform.env holds the Eureka address with placeholders for the login,
- * and this service's own .env holds the password, so platform.env carries no secret (doc 106, section F).
+ * and this service's own .env holds the password, so platform.env carries no secret.
  * Binds this service's application.yml the way the Eureka client does, without connecting to a server.
  */
 class EurekaLoginSettingsTest {

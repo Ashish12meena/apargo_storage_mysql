@@ -16,22 +16,13 @@ import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Thin triggers. All logic lives in the use cases, so it can also be invoked on
- * demand during an incident.
+ * Thin triggers; the logic lives in the use cases.
  *
- * <p>EVERY job runs under a distributed lock. Every {@code @Scheduled} method in
- * the predecessor ran on every replica — invisible at one instance, actively
- * harmful at two, where reconciliation and cleanup ran concurrently over the same
- * rows.
+ * <p>Every job runs under a distributed lock, so one replica does the work. The outbox dispatcher is the
+ * exception: {@code FOR UPDATE SKIP LOCKED} lets replicas share it.
  *
- * <p>The outbox dispatcher is the deliberate exception: {@code FOR UPDATE SKIP
- * LOCKED} means parallel replicas share the work instead of colliding, so locking
- * it would throw away throughput for nothing.
- *
- * <p>EVERY run goes through {@link ScheduledJobContext}: a new trace id and the
- * job name ({@link ScheduledJobs}) on every log line, and {@code SYSTEM/<job>}
- * as the actor of every audit event the run raises. The job name is also the
- * lock name, so the three always agree.
+ * <p>Every run goes through {@link ScheduledJobContext}: a new trace id and the job name on every log line,
+ * and {@code SYSTEM/<job>} as the actor of its audit events. The job name is also the lock name.
  */
 @Component
 @Slf4j

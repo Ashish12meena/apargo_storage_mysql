@@ -7,26 +7,14 @@ import org.springframework.validation.annotation.Validated;
 import java.util.List;
 
 /**
- * {@code security.*}
+ * {@code security.*}: one shared API key per calling service, sent in {@code X-Internal-Api-Key}.
  *
- * <p>Authentication is a shared API key per calling service (ADR-010, revised),
- * always presented in {@code X-Internal-Api-Key} — the API Standard name, fixed
- * in {@code HeaderNames}, not configurable (ADR-015).
- * The key identifies WHO is calling; the tenant headers say WHICH tenant the call
- * is for.
+ * <p>The key says WHO is calling; the tenant headers say WHICH tenant the call is for. An authenticated
+ * caller may name any tenant, which is acceptable only while every caller is a trusted internal service.
  *
- * <p>Understand the boundary this gives you: an authenticated caller may assert
- * ANY tenant. That is acceptable while every caller is a trusted internal service,
- * and it is a large improvement on trusting headers from anyone who can reach the
- * port. It does NOT protect against a compromised or buggy caller passing the
- * wrong organisation id.
- *
- * @param apiKeyEnabled   may be false in dev only; production startup fails if it
- *                        is false, because a control that can be switched off in
- *                        production is not a control
- * @param clients         one entry per calling service. Each carries its own key
- *                        and its own scopes, so a key can be rotated or revoked
- *                        without touching the others.
+ * @param apiKeyEnabled   off by default; the prod profile sets it to true
+ * @param clients         one entry per calling service, each with its own key and scopes, so a key can be
+ *                        rotated or revoked without touching the others
  */
 @Validated
 @ConfigurationProperties(prefix = "security")

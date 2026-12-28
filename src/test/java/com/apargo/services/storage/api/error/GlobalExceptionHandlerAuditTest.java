@@ -15,7 +15,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-/** Which answers raise {@code API_REQUEST_FAILED}: every 5xx, no 4xx (doc 39). */
+/** Which answers raise {@code API_REQUEST_FAILED}: every 5xx, no 4xx. */
 class GlobalExceptionHandlerAuditTest {
 
     private static final String ROUTE = "/api/v1/media/{mediaId}";

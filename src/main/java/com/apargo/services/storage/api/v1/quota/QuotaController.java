@@ -18,11 +18,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * {@code /api/v1/quota} — a tenant reading its OWN quota.
- *
- * <p>New. The predecessor exposed quota only through the internal admin API, so a
- * tenant could not see usage and discovered the limit by hitting it. Scoped to the
- * caller's own tenant with no id parameter, so there is nothing to tamper with.
+ * {@code /api/v1/quota}: a tenant reading its own quota. It takes no id parameter, so there is nothing to
+ * tamper with.
  */
 @RestController
 @RequestMapping(ApiPaths.QUOTA)

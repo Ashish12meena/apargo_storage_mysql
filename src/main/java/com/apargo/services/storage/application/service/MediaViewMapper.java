@@ -11,11 +11,8 @@ import java.time.Instant;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Domain → read model.
- *
- * <p>The download URL is generated per response and never persisted. The
- * predecessor stored {@code media_url}, which for a presigned URL is already stale
- * when it is written.
+ * Domain to read model. The download URL is generated per response and never stored: a presigned URL
+ * expires.
  */
 @Component
 @Slf4j
@@ -42,9 +39,7 @@ public class MediaViewMapper {
                 url = storage.presignGet(media.storageKey(), urlTtl);
                 expiresAt = Instant.now().plus(urlTtl);
             } catch (RuntimeException e) {
-                // A URL we cannot mint is omitted, not faked. The predecessor fell
-                // back to an unsigned URL for a private object — a guaranteed 403
-                // that reaches the user as a broken file.
+                // A URL we cannot mint is left out, not faked: an unsigned one would reach the user as a broken file.
                 log.warn("could not presign read URL for media {}: {}", media.id(), e.toString());
             }
         }

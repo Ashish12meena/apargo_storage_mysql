@@ -8,13 +8,10 @@ import com.apargo.services.storage.domain.shared.TenantRef;
 import java.util.Optional;
 
 /**
- * Quota persistence and — importantly — quota ARITHMETIC.
+ * Quota persistence and quota arithmetic.
  *
- * <p>Reservation is one port operation rather than read-modify-write in a service,
- * because the safety property depends on it being a single atomic statement. The
- * database enforces the invariant: no row lock (which serialises a tenant), no
- * optimistic-retry loop (which degrades under exactly the contention it exists to
- * handle). See ADR-003.
+ * <p>Reservation is one operation rather than read-modify-write in a service: a single conditional UPDATE
+ * lets the database keep usage within the limit, with no row lock held and no retry loop.
  */
 public interface QuotaRepositoryPort {
 

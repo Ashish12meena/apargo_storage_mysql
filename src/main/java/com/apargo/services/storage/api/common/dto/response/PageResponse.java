@@ -3,13 +3,10 @@ package com.apargo.services.storage.api.common.dto.response;
 import java.util.List;
 
 /**
- * {@code data} of a list endpoint using CURSOR paging (API Standard §5,
- * "Cursor pagination"): {@code {items, pagination: {size, nextCursor, hasNext}}}.
+ * {@code data} of a list endpoint: {@code {items, pagination: {size, nextCursor, hasNext}}}.
  *
- * <p>Cursor, not page numbers: offset paging degrades linearly with depth and
- * the target is millions of files, and a total count would need a
- * {@code COUNT(*)} over the tenant's whole set on every request. The cursor is
- * opaque; clients must not decode or build it.
+ * <p>Cursor, not page numbers: offset paging slows down with depth, and a total would need a
+ * {@code COUNT(*)} over the tenant's files on every request. The cursor is opaque to clients.
  */
 public record PageResponse<T>(List<T> items, CursorPagination pagination) {
 

@@ -71,21 +71,13 @@ import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * {@code /api/v1/media} — tenant-facing operations.
+ * {@code /api/v1/media}: tenant-facing operations.
  *
- * <p>Follows the company API Standard: every JSON response is the
- * {@link ApiResponse} wrapper built through {@link Responses}; creates are
- * {@code 201} + {@code Location} and require {@code X-Idempotency-Key}; batch
- * routes are {@code 200} with per-item results in {@code data}; the list uses
- * cursor paging ({@code size}, {@code cursor}).
+ * <p>Creates are {@code 201} + {@code Location} and require {@code X-Idempotency-Key}; batch routes are
+ * {@code 200} with per-item results; the list uses cursor paging.
  *
- * <p>Constraints this class honours:
- * <ul>
- *   <li>Tenant comes from the verified {@link TenantPrincipal}. It never reads a
- *       tenant header.</li>
- *   <li>One use-case call per route. No orchestration, no repository access, no
- *       conditional expressing a business rule.</li>
- * </ul>
+ * <p>The tenant comes from the {@link TenantPrincipal}, never from a header read here, and each route
+ * makes one use-case call.
  */
 @Validated
 @RestController
@@ -164,19 +156,12 @@ public class MediaController {
     }
 
     /**
-     * Many small files in ONE request, for {@code template-service}, which
-     * downloads media in batches and would otherwise open one connection per file.
+     * Many small files in one request, for {@code template-service}, which would otherwise open one
+     * connection per file.
      *
-     * <p>Returns {@code 200} whenever the batch was processed, including mixed
-     * results: the standard's "action done, with a result" row. Per-file outcomes
-     * live in {@code data.results[]} (unchanged shape), so a client must read
-     * {@code failedCount}, never infer per-file success from the HTTP status.
-     * (Pre-standard this was {@code 207}; every 2xx client, template-service
-     * included, is unaffected.)
-     *
-     * <p>Request-level rejections (no files, too many files) are NOT batch results:
-     * they leave through the global exception handler with the standard envelope.
-     * Per-file failures are results.
+     * <p>Returns {@code 200} whenever the batch was processed, mixed results included: a client must read
+     * {@code failedCount}, never infer per-file success from the HTTP status. No files or too many files is
+     * an error response, not a batch result.
      */
     @RequiresIdempotencyKey
     @PostMapping(path = "/upload/batch", consumes = MULTIPART)
@@ -208,10 +193,7 @@ public class MediaController {
         return Responses.ok("Batch upload processed", mapper.toResponse(view));
     }
 
-    /**
-     * Streams directly from the multipart part. The predecessor spooled every
-     * upload to a temp file first, costing a full extra disk write and read.
-     */
+    /** Streams directly from the multipart part, with no extra temp file. */
     private InputStream openStream(MultipartFile file) {
         try {
             return file.getInputStream();
@@ -272,10 +254,8 @@ public class MediaController {
     // ────────────────────────────── READ ──────────────────────────────
 
     /**
-     * Cursor paging (API Standard §5): {@code size} 1–100 (default 20) and the
-     * opaque {@code cursor} from the previous page's
-     * {@code pagination.nextCursor}. Out-of-range {@code size} or an unknown
-     * {@code type} is 422.
+     * Cursor paging: {@code size} 1–100 (default 20) and the opaque {@code cursor} from the previous page's
+     * {@code pagination.nextCursor}. An out-of-range {@code size} or unknown {@code type} is 422.
      */
     @GetMapping
     @Operation(summary = "List media with cursor pagination",
@@ -361,11 +341,7 @@ public class MediaController {
         return Responses.ok("Restored", mapper.toResponse(view));
     }
 
-    /**
-     * Partial success is normal: one bad id never fails the batch. {@code 200}
-     * with {@code data = {successCount, failedCount, results[]}} (was a bare
-     * array under {@code 207}).
-     */
+    /** Partial success is normal: one bad id never fails the batch. */
     @DeleteMapping("/batch")
     @Operation(summary = "Delete up to 100 items, reporting per-item results")
     public ResponseEntity<ApiResponse<BatchDeleteResponse>> deleteBatch(

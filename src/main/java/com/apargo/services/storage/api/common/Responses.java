@@ -7,8 +7,7 @@ import org.springframework.http.ResponseEntity;
 import java.net.URI;
 
 /**
- * The only way controllers build a response: one method per row of the
- * status-code table in API Standard §4. Passing one status to both the
+ * The only way controllers build a response, one method per status code. Passing one status to both the
  * {@code ResponseEntity} and the wrapper is what keeps them equal.
  */
 public final class Responses {

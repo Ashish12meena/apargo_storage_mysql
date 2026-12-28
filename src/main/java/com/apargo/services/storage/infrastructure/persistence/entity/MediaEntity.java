@@ -59,7 +59,7 @@ public class MediaEntity {
     @Column(name = "storage_key", nullable = false, length = 512)
     private String storageKey;
 
-    /** @deprecated a persisted presigned URL is stale when written. Dropped in Phase 4. */
+    /** @deprecated the read URL is generated per response, never stored. */
     @Deprecated
     @Column(name = "media_url", length = 2048)
     private String mediaUrl;

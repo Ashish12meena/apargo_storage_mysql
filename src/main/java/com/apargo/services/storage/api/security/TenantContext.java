@@ -3,12 +3,10 @@ package com.apargo.services.storage.api.security;
 import com.apargo.services.storage.domain.exception.TenantAccessDeniedException;
 
 /**
- * ThreadLocal holder for the verified principal, valid on the request thread only.
+ * ThreadLocal holder for the principal, valid on the request thread only.
  *
- * <p>Anything asynchronous receives the principal as an explicit PARAMETER. A
- * ThreadLocal read from a pool thread is either empty or another request's
- * leftovers — the failure that forced the predecessor to maintain two parallel
- * upload implementations.
+ * <p>Anything asynchronous receives the principal as a parameter: read from a pool thread, a ThreadLocal
+ * is empty or holds another request's value.
  */
 public final class TenantContext {
 

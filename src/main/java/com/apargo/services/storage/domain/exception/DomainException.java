@@ -5,10 +5,8 @@ import com.apargo.services.storage.common.error.ErrorCode;
 /**
  * Base for business-rule violations.
  *
- * <p>{@link #getMessage()} is for LOGS and may contain internal detail (storage
- * keys, paths, provider errors). {@link #clientMessage()} is what reaches the
- * caller and must contain none of it — the predecessor returned
- * {@code getMessage()} straight to clients and leaked storage keys in 404 bodies.
+ * <p>{@link #getMessage()} is for LOGS and may contain internal detail (storage keys, paths, provider
+ * errors). {@link #clientMessage()} is what reaches the caller and must contain none of it.
  */
 public abstract class DomainException extends RuntimeException {
 

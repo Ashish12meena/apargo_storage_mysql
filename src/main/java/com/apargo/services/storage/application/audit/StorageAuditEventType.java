@@ -1,12 +1,10 @@
 package com.apargo.services.storage.application.audit;
 
 /**
- * Every audit event type this service produces: {@code <ENTITY>_<PAST_VERB>}.
- * Success or failure is the event's {@code status}, never part of the name.
+ * Every audit event type this service produces: {@code <ENTITY>_<PAST_VERB>}. Success or failure is the
+ * event's {@code status}, never part of the name.
  *
- * <p>Adding a value is safe. Renaming or removing one breaks consumers. The
- * catalogue — trigger, actor, entity, changes and metadata of each — is in
- * {@code docs/01-architecture.md} §8.
+ * <p>Adding a value is safe. Renaming or removing one breaks consumers.
  */
 public enum StorageAuditEventType {
 
@@ -52,6 +50,6 @@ public enum StorageAuditEventType {
     /** Stored objects with no database record were removed for a tenant. */
     STORAGE_ORPHANS_RECLAIMED,
 
-    /** Always FAILURE: a request this service answered with a 5xx (doc 39). */
+    /** Always FAILURE: a request this service answered with a 5xx. */
     API_REQUEST_FAILED
 }

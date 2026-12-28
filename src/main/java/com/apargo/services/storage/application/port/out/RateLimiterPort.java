@@ -3,14 +3,10 @@ package com.apargo.services.storage.application.port.out;
 import java.time.Duration;
 
 /**
- * Distributed rate limiting.
+ * Rate limiting shared by every running copy.
  *
- * <p>The predecessor kept buckets in a JVM-local map: with N replicas the effective
- * limit is N times the configured value, and whether a caller is throttled depends
- * on which pod the load balancer picked.
- *
- * <p>FAILS OPEN when the backing store is unreachable (ADR-007). Rejecting all
- * traffic because the rate limiter is down converts a degradation into an outage.
+ * <p>FAILS OPEN when the backing store is unreachable: rejecting all traffic because the limiter is down
+ * would turn a degradation into an outage.
  */
 public interface RateLimiterPort {
 

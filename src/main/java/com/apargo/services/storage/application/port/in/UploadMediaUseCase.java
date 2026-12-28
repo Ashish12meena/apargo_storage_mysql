@@ -7,11 +7,7 @@ import com.apargo.services.storage.application.port.in.result.MediaView;
 import com.apargo.services.storage.application.port.in.result.UploadTicket;
 import com.apargo.services.storage.domain.shared.TenantRef;
 
-/**
- * The two upload paths, behind one port. The predecessor shipped two
- * fully-implemented orchestrators with different concurrency models, only one of
- * which was wired (ADR-002).
- */
+/** The two upload paths, behind one port. */
 public interface UploadMediaUseCase {
 
     /** Small files. Bytes traverse this service. Idempotent on the key. */

@@ -7,12 +7,10 @@ import java.time.Instant;
 /**
  * Wire representation of a media item.
  *
- * <p>{@code storedFilename} carries the media ID, NOT the storage key. The
- * predecessor returned the raw key, which made a leaked value sufficient for a
- * cross-tenant read. Retained only because downstream consumers may read the
- * field; removal is scheduled for v2.
+ * <p>{@code storedFilename} carries the media id, not the storage key, which must never leave the service.
+ * Kept because existing clients read the field.
  *
- * <p>{@code url} is short-lived and generated per response — never persisted.
+ * <p>{@code url} is generated per response, never stored.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record MediaResponse(

@@ -47,12 +47,10 @@ import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * The single upload implementation (ADR-002), in two modes.
+ * The single upload implementation, in two modes: through this service, or directly to storage.
  *
- * <p>Ordering is the whole design: DB row (PENDING) → object → DB row (ACTIVE).
- * A stored object therefore never exists without a row. The inverse — a row with
- * no object — is detectable and sweepable, so the asymmetry is deliberate
- * (docs/05 §7).
+ * <p>Ordering is the whole design: row (PENDING), then object, then row (ACTIVE). A stored object therefore
+ * never exists without a row, while a row without an object can be found and swept.
  *
  * <p>No storage call happens inside a transaction that can still roll back.
  */
@@ -138,29 +136,12 @@ public class MediaUploadService implements UploadMediaUseCase {
 
         // 2. AUTHORITATIVE type check, before any quota is reserved or row written.
         //
-        // This used to run after the reservation, and that ordering was expensive
-        // for exactly the caller this service exists to serve. A client that builds
-        // a multipart part from a file resource sends application/octet-stream,
-        // which MediaType.fromMimeType classifies as DOCUMENT — so an image was
-        // pre-checked against the 16 MB document ceiling rather than its own 8 MB
-        // one, reserved quota, streamed every byte to the storage backend, and was
-        // only then measured against the real limit and refused. The refusal was
-        // correct; everything it cost first was waste, and it left a reservation to
-        // be unwound by the compensating path.
-        //
-        // Inspection reads a bounded header and has no side effects, so moving it
-        // ahead of the reservation changes no outcome — the same files are accepted
-        // and the same files are rejected. What changes is that a rejection now
-        // costs one read of an already-buffered part instead of a quota
-        // reservation, a PENDING row, and a full upload to storage.
-        //
-        // The check itself is NOT loosened, and the write ordering that the design
-        // rests on is untouched: the PENDING row is still committed before any byte
-        // reaches the backend, so a stored object still never exists without a row.
+        // It must come before the reservation: many clients send application/octet-stream, which passes the
+        // pre-flight as a DOCUMENT with the larger limit. Reading the header here costs one read of an already
+        // buffered part; refusing later would cost a reservation, a PENDING row and a full upload.
         Inspected inspected = inspect(command);
 
-        // The key carries the DETECTED media type, not the declared one, so an
-        // octet-stream image no longer lands under the document prefix.
+        // The key carries the DETECTED media type, so an octet-stream image lands under the image prefix.
         StorageKey key = StorageKey.generate(command.tenant(), inspected.mediaType(),
                 validation.extensionOf(command.originalFilename()));
 

@@ -19,22 +19,10 @@ import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Guards {@code /internal/**}. Requires an API key whose client holds
- * {@code quota:admin}.
+ * Guards {@code /internal/**}: requires an API key whose client holds {@code quota:admin}, when
+ * {@code security.api-key-enabled} is on. With it off, anyone who can reach the port can use these routes.
  *
- * <p>In the predecessor this surface had NO authentication whatsoever, and sat
- * outside the rate limiter. A single unauthenticated {@code PUT /internal/quota/org}
- * set any tenant's limit to zero — a trivial denial of service against every
- * tenant, from anywhere on the network.
- *
- * <p>The application check is one layer. In a real deployment it is backed by a
- * NetworkPolicy restricting the route to the organisation-service pod selector.
- * There is no flag that disables this beyond the global
- * {@code security.api-key-enabled}, which production rejects.
- *
- * <p>Ordering lives in {@code SecurityConfig} via
- * {@code FilterRegistrationBean#setOrder}, which is authoritative for
- * registration-bean filters — an {@code @Order} here would be silently ignored.
+ * <p>Ordering lives in {@code SecurityConfig}: an {@code @Order} on a filter registered there is ignored.
  */
 @Slf4j
 public class InternalCallerFilter extends OncePerRequestFilter {
@@ -80,7 +68,7 @@ public class InternalCallerFilter extends OncePerRequestFilter {
             }
             authenticator.checkDeclaredCaller(client.get(), request.getHeader(HeaderNames.INTERNAL_CALLER));
             if (!client.get().scopes().contains(Scope.QUOTA_ADMIN)) {
-                // Authenticated but not allowed: 403, not 401 (API Standard §6).
+                // Authenticated but not allowed: 403, not 401.
                 reject(response, "insufficient_scope", request, ErrorCode.FORBIDDEN);
                 return;
             }

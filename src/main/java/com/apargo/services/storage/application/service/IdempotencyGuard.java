@@ -13,15 +13,10 @@ import java.util.function.Supplier;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Wraps a mutating operation in an idempotency record.
+ * Wraps an upload in an idempotency record, so a retry with the same key is answered from the first one.
  *
- * <p>{@code template-service} retries. In the predecessor a retry after a timeout
- * created a second file, a second row, and a second quota charge — and with no
- * delete endpoint, that quota could never be reclaimed.
- *
- * <p>The stored response is the media ID, not a serialised body. Replay re-reads
- * the row, so a cached response can never drift from the record it describes, and
- * no JSON mapper is needed in the application layer.
+ * <p>The stored response is the media id, not a serialised body: a replay re-reads the row, so it can never
+ * drift from the record it describes.
  */
 @Component
 @Slf4j

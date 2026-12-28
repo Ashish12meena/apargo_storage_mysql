@@ -13,17 +13,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
- * Writes the standard error wrapper from OUTSIDE the Spring dispatcher.
+ * Writes the standard error wrapper from outside the Spring dispatcher: a filter rejects a request before
+ * {@code @RestControllerAdvice} can see it. The HTTP status comes from the {@link ErrorCode}.
  *
- * <p>Servlet filters reject requests before {@code @RestControllerAdvice} can see
- * them. Without a shared writer each filter hand-rolls its own JSON, which is how
- * error shapes drift apart. The HTTP status comes from the {@link ErrorCode}, so
- * a filter cannot pair a code with the wrong status.
- *
- * <p>Clears only the BODY buffer, never the headers. It used to call
- * {@code response.reset()}, which also wiped headers set just before —
- * {@code Retry-After} and {@code X-RateLimit-*} on a 429, and
- * {@code X-Request-Id} on every rejection.
+ * <p>Clears only the body buffer, never the headers: {@code Retry-After}, {@code X-RateLimit-*} and
+ * {@code X-Request-Id} are set before this runs and must survive.
  */
 @Component
 public class ErrorResponseWriter {

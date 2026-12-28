@@ -13,15 +13,8 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import java.util.regex.Pattern;
 
 /**
- * Rejects a {@link RequiresIdempotencyKey} call without a usable
- * {@code X-Idempotency-Key} before any work (or quota reservation) happens.
- *
- * <p>Presence and shape only. Replay, in-progress and reuse detection belong to
- * {@code IdempotencyGuard}, which stores the key per tenant. Only the standard
- * name is read; the pre-standard {@code Idempotency-Key} is not accepted.
- *
- * <p>An exception thrown here goes through {@code GlobalExceptionHandler}, so the
- * 400 arrives in the standard wrapper.
+ * Rejects a {@link RequiresIdempotencyKey} call without a usable {@code X-Idempotency-Key}, before any
+ * work or quota reservation. Presence and shape only; {@code IdempotencyGuard} stores the key.
  */
 @Component
 public class IdempotencyKeyInterceptor implements HandlerInterceptor {

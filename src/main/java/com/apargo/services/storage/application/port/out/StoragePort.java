@@ -14,9 +14,8 @@ import java.util.Optional;
 /**
  * The storage backend, as the application needs it.
  *
- * <p>Implementations MUST NOT swallow failures. The predecessor fell back from a
- * failed presign to an unsigned URL for a PRIVATE object — a URL guaranteed to
- * return 403, surfacing to the user as a broken file rather than a clean error.
+ * <p>Implementations MUST NOT swallow failures. In particular a failed presign must throw, not fall back to
+ * an unsigned URL that the reader would get a 403 from.
  */
 public interface StoragePort {
 

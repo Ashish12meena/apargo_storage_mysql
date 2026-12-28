@@ -27,16 +27,14 @@ public class OpenApiConfig {
                         .title("Storage Service API")
                         .version("v1")
                         .description("""
-                                Media storage and quota control plane. Follows the company API Standard:
+                                Media storage and quota control plane:
                                 every JSON response is {success, status, code, message, data, errors, meta};
                                 `status` always equals the HTTP status; lists are data = {items, pagination}
                                 (cursor paging: size, cursor → nextCursor, hasNext).
 
                                 Callers authenticate with X-Internal-Api-Key (+ X-Internal-Caller) and
                                 name the tenant with X-Org-Id / X-Project-Id. X-Request-Id is the only
-                                tracking header. Create operations require X-Idempotency-Key.
-
-                                Contracts: src/main/resources/docs/04-api-contracts.md (source of truth)."""))
+                                tracking header. Create operations require X-Idempotency-Key."""))
                 .addSecurityItem(new SecurityRequirement().addList(SCHEME))
                 .components(new Components().addSecuritySchemes(SCHEME, new SecurityScheme()
                         .type(SecurityScheme.Type.APIKEY)

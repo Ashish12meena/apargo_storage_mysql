@@ -15,15 +15,10 @@ import java.util.Locale;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Validation in cost order: cheapest and most likely to fail first, so an attacker
- * cannot make the service do expensive work before rejection.
+ * Checks size and type only, cheapest first. Document structure (pixels, pages) is not inspected.
  *
- * <p>Limits are global and identical for every tenant (ADR-012). Total storage
- * capacity varies per project, but that lives in the database and is enforced by
- * quota reservation, not here.
- *
- * <p>This service checks SIZE and TYPE only. It does not inspect document
- * structure — no pixel counts, no page counts (ADR-013).
+ * <p>Limits are the same for every tenant. Total capacity varies per project, but that lives in the database
+ * and is enforced by quota reservation, not here.
  */
 @Service
 @Slf4j

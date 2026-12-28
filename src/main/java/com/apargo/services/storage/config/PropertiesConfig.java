@@ -18,20 +18,8 @@ import org.springframework.context.annotation.Configuration;
 /**
  * Registers the typed configuration records.
  *
- * <p>Needed because {@code @ComponentScan} does NOT pick these up:
- * {@code @ConfigurationProperties} is a binding marker, not a stereotype, so the
- * scan walks straight past a plain record that carries no {@code @Component}.
- *
- * <p>Explicit registration rather than {@code @ConfigurationPropertiesScan}:
- * forgetting to add the next record here fails at startup with a
- * {@code NoSuchBeanDefinitionException} naming the missing class. Loud and
- * immediate. A scan would instead silently skip a record placed outside the
- * scanned package, which is a far more confusing failure.
- *
- * <p>Once the ArchUnit rule requiring every {@code @ConfigurationProperties} class
- * to live in {@code config.properties} is in place (Phase 1), this can become a
- * bare {@code @ConfigurationPropertiesScan} — the rule makes the silent-skip case
- * unreachable, and the list stops needing maintenance.
+ * <p>Listed one by one rather than found by {@code @ConfigurationPropertiesScan}: a record missing here
+ * fails at startup naming the class, while a scan would silently skip one outside the scanned package.
  */
 @Configuration
 @EnableConfigurationProperties({

@@ -3,12 +3,8 @@ package com.apargo.services.storage.application.port.out;
 import com.apargo.services.storage.domain.media.ContentType;
 
 /**
- * Determines what a file ACTUALLY is, from its leading bytes.
- *
- * <p>The predecessor's only content check was the {@code Content-Type} the client
- * put in the multipart part header; nothing read the file. An HTML document with
- * embedded script labelled {@code image/png} passed validation and was stored as
- * an image.
+ * Determines what a file actually is, from its leading bytes. The {@code Content-Type} the client sends
+ * is only a claim: HTML labelled {@code image/png} must not be stored as an image.
  */
 public interface ContentInspectorPort {
 

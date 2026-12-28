@@ -20,26 +20,17 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
- * Establishes the request id and the request MDC ({@code requestId},
- * {@code userId}, {@code internalCaller}, and — once authentication resolves
- * them — {@code orgId}, {@code projectId}, {@code caller}). Runs directly after
- * {@code TraceContextFilter}, so even an authentication rejection carries ids the
- * caller can quote.
+ * Establishes the request id and the request MDC ({@code requestId}, {@code userId},
+ * {@code internalCaller}, and once authentication resolves them {@code orgId}, {@code projectId},
+ * {@code caller}). Runs directly after {@code TraceContextFilter}, so even a rejection carries ids.
  *
- * <p>{@code X-Request-Id} is the ONLY tracking header (API Standard §1). A
- * well-formed incoming value is reused — template-service passes on the id of
- * the request that triggered it, so one id follows the work across services —
- * otherwise one is generated. It is echoed on every response, including 204s
- * and rejections, and returned as {@code meta.requestId}. The pre-standard
- * {@code X-Trace-Id} is no longer read or written.
+ * <p>A well-formed incoming {@code X-Request-Id} is reused, so one id follows the work across services;
+ * otherwise one is generated. It is echoed on every response and returned as {@code meta.requestId}.
  *
- * <p>Named {@code RequestIdFilter}, not {@code RequestContextFilter}: Spring
- * registers its own {@code requestContextFilter} bean and a same-named bean
- * fails the context at startup.
+ * <p>Not named {@code RequestContextFilter}: Spring registers a bean of that name and the context would
+ * fail at startup.
  *
- * <p>Ordering lives in {@code SecurityConfig} via
- * {@code FilterRegistrationBean#setOrder} — there is intentionally no
- * {@code @Order} here.
+ * <p>Ordering lives in {@code SecurityConfig}: an {@code @Order} on a filter registered there is ignored.
  */
 public class RequestIdFilter extends OncePerRequestFilter {
 

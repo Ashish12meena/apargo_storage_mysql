@@ -16,11 +16,8 @@ import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Resolves an API key to a caller identity, then builds the {@link TenantPrincipal}
- * from that identity plus the tenant headers.
- *
- * <p>Sits behind the same seam JWT verification used, so swapping back to token
- * verification later is one class and no change to controllers or services.
+ * Resolves an API key to a caller, then builds the {@link TenantPrincipal} from that caller plus the
+ * tenant headers. The only class that knows how a caller is identified.
  */
 @Component
 @Slf4j

@@ -5,7 +5,7 @@ import java.util.regex.Pattern;
 
 /**
  * SHA-256 of the stored bytes. Used for integrity verification and
- * reconciliation, NOT for deduplication (ADR-011).
+ * reconciliation, NOT for deduplication.
  */
 public record Checksum(String sha256Hex) {
 

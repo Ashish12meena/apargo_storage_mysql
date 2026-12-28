@@ -13,17 +13,8 @@ import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Distributed token bucket, evaluated atomically by a Lua script.
- *
- * <p>The predecessor kept buckets in a JVM-local map: with N replicas the effective
- * limit was N times the configured value, and whether a caller was throttled
- * depended on which pod the load balancer picked.
- *
- * <p>A hand-written script rather than a library: the whole behaviour is three
- * dozen lines, runs server-side in one round trip, and has no dependency whose
- * upgrade can silently change throttling semantics.
- *
- * <p>FAILS OPEN when Redis is unreachable (ADR-007).
+ * Token bucket shared by every running copy, evaluated atomically by a Lua script. FAILS OPEN when Redis
+ * is unreachable.
  */
 @Component
 @Slf4j

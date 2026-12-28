@@ -6,15 +6,10 @@ import java.time.Instant;
 import java.util.Optional;
 
 /**
- * Retry safety for mutating endpoints.
+ * Retry safety for uploads: a retry after a timeout must not create a second file, row and quota charge.
  *
- * <p>{@code template-service} retries. In the predecessor a retry after a timeout
- * created a second file, a second row, and a second quota charge — and with no
- * delete endpoint, that quota could never be reclaimed.
- *
- * <p>Records are TENANT-SCOPED so keys cannot collide or be probed across orgs.
- * The request hash is stored so that reusing a key for a DIFFERENT request is
- * rejected rather than silently returning the wrong cached response.
+ * <p>Records are tenant-scoped so keys cannot collide or be probed across orgs. The request hash is stored
+ * so that reusing a key for a DIFFERENT request is rejected.
  */
 public interface IdempotencyPort {
 

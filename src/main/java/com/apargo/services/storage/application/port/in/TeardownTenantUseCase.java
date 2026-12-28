@@ -3,16 +3,8 @@ package com.apargo.services.storage.application.port.in;
 import com.apargo.services.storage.application.port.in.command.TeardownTenantCommand;
 
 /**
- * Tenant offboarding.
- *
- * <p>Separate from {@code DeleteMediaUseCase} because the operations differ in
- * kind, not just in scale: this one is asynchronous, unbounded in size, requires
- * its own scope, and is triggered by the organisation service rather than by a
- * tenant.
- *
- * <p>The predecessor's equivalents ({@code deleteByOrgAndProject},
- * {@code deleteByOrganisation}) deleted rows, never touched storage, and never
- * released quota — so a torn-down tenant's usage stayed charged forever.
+ * Tenant offboarding. Separate from {@code DeleteMediaUseCase} because it is asynchronous, unbounded in
+ * size, needs its own scope, and is started by the organisation service rather than by a tenant.
  */
 public interface TeardownTenantUseCase {
 

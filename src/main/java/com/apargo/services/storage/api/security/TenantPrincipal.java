@@ -6,18 +6,14 @@ import com.apargo.services.storage.domain.shared.TenantRef;
 import java.util.Set;
 
 /**
- * VERIFIED caller identity. The only legitimate source of a {@link TenantRef}.
- *
- * <p>Constructed exclusively from a cryptographically verified credential. There
- * is no factory accepting a header value, and none may be added: the predecessor
- * read {@code X-Org-Id} verbatim, so any caller reaching the port could act as any
- * tenant.
+ * Caller identity, the only source of a {@link TenantRef} on a request. Built only by
+ * {@link ApiKeyAuthenticator}, after the API key check when that is on.
  */
 public record TenantPrincipal(
         TenantRef tenant,
         String userId,
         Set<Scope> scopes,
-        /** JWT {@code jti} — audit correlation and revocation. */
+        /** Always null with API keys. */
         String tokenId,
         Actor.ActorType actorType,
         /** True when identity came from legacy headers during the migration window. */

@@ -1,5 +1,4 @@
-# Production. Every value here is supplied by the environment; StartupAssertions
-# fails the boot if a required one is missing.
+# Production. A ${VAR} without a default must be supplied by the environment, or the service does not start.
 
 spring:
   jpa:
@@ -33,29 +32,24 @@ audit:
   environment: ${AUDIT_ENVIRONMENT:production}   # set to 'staging' on staging
 
 storage:
-  active-provider: s3          # StartupAssertions rejects 'local' under this profile
+  active-provider: s3
 
 security:
-  api-key-enabled: true          # StartupAssertions rejects false under this profile
+  api-key-enabled: true
 
 management:
   endpoints:
     web:
       exposure:
-        # env, beans, loggers and configprops leak bound configuration including
-        # secrets. The predecessor exposed them in every environment with
-        # show-details: always.
+        # env, beans, loggers and configprops leak bound configuration, secrets included.
         include: ${MANAGEMENT_ENDPOINTS:health,info,metrics,prometheus}
   endpoint:
     health:
       show-details: ${MANAGEMENT_HEALTH_DETAILS:never}
 
 logging:
-  # JSON on stdout. `logging.structured.format.console` is Spring Boot's own
-  # structured logging, so this stays a YAML setting like everything else —
-  # the previous `logging.config: classpath:logback-prod.xml` handed the whole
-  # configuration to an XML file, which silently disabled every `logging.*`
-  # property below it. Levels set here were being ignored in production.
+  # JSON on stdout, through Spring Boot's own structured logging. Do not set `logging.config`: an XML file
+  # would silently switch off every `logging.*` property here.
   #
   # ECS (Elastic Common Schema) because it is what most collectors parse
   # without a custom pipeline. Switch to `logstash` or `gelf` if that suits the

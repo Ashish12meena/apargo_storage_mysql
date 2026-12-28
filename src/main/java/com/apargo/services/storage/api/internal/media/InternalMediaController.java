@@ -22,18 +22,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 
 /**
- * {@code /internal/media} — tenant offboarding.
+ * {@code /internal/media}: removes every file of a project or an organisation.
  *
- * <p>Both routes are ASYNCHRONOUS and return {@code 202 Accepted}. An organisation
- * teardown can span millions of objects; running it inside a request would hold a
- * connection and a thread for as long as it takes and fail with no way to resume.
+ * <p>Both routes are asynchronous and return {@code 202 Accepted}: a teardown can span millions of files.
  *
- * <p>Requires {@code tenant:teardown}, deliberately NOT implied by
- * {@code media:delete}: removing one file and wiping a customer's entire library
- * are different blast radii and should need different credentials.
- *
- * <p>Unlike the predecessor's {@code deleteByOrgAndProject} and
- * {@code deleteByOrganisation}, these release quota and remove the stored objects.
+ * <p>Requires {@code tenant:teardown}, deliberately not implied by {@code media:delete}: removing one file
+ * and wiping a customer's library need different credentials.
  */
 @RestController
 @RequestMapping(ApiPaths.INTERNAL_MEDIA)

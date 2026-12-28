@@ -2,7 +2,7 @@ spring:
   application:
     name: storage-service
 
-  # Platform configuration standard (docs/configuration): shared infrastructure addresses come from
+  # Shared infrastructure addresses come from
   # ../platform.env, this service's own settings and secrets from ./.env (the later import wins).
   # Real environment variables override both. Imported here, not in a profile file, so it applies to
   # every profile.
@@ -52,7 +52,7 @@ spring:
 
   flyway:
     # OFF during development. The migrations in db/migration are kept and stay
-    # current; they are what production uses. See docs/06-database-design.md §1.
+    # current; they are what the prod profile uses.
     enabled: ${FLYWAY_ENABLED:false}
     locations: classpath:db/migration
     baseline-on-migrate: true
@@ -90,7 +90,7 @@ spring:
       # videos gets a payload-too-large error and should split the batch.
       max-request-size: ${MULTIPART_MAX_REQUEST_SIZE:100MB}
       # Buffer small parts in memory. Anything larger belongs on the direct-upload
-      # path, not spooled to disk (ADR-004).
+      # path, not spooled to disk.
       file-size-threshold: 1MB
 
   threads:
@@ -98,19 +98,18 @@ spring:
       enabled: false
 
   # ── Kafka (audit events only) ─────────────────────────────────────────────
-  # Producer settings fixed by the Audit Events Producer Guide: acks=all and
-  # idempotence on. Only AuditEventPublisher sends; nothing in this service
+  # acks=all and idempotence on, so an audit event is not lost or reordered by a retry. Only AuditEventPublisher sends; nothing in this service
   # consumes. max.block.ms bounds how long a send may wait for broker metadata —
   # that wait happens on the audit publisher pool, never on a request thread.
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     producer:
       client-id: ${KAFKA_CLIENT_ID:${spring.application.name}}
-      acks: all                              # fixed by the Producer Guide
+      acks: all
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
       properties:
-        enable.idempotence: true             # fixed by the Producer Guide
+        enable.idempotence: true
         delivery.timeout.ms: ${KAFKA_DELIVERY_TIMEOUT_MS:120000}
         max.block.ms: ${KAFKA_MAX_BLOCK_MS:10000}
 
@@ -132,8 +131,8 @@ storage:
   max-files-per-batch: ${MAX_FILES_PER_BATCH:20}
   local:
     root-path: ${LOCAL_STORAGE_ROOT:./media-uploads}
-    # Public URL of the serve endpoint, written into every media link (including the ones sent to
-    # Meta), so it must be reachable from outside. LOCAL_STORAGE_BASE_URL wins; otherwise it is
+    # URL of the serve endpoint, written into every media link. The other services open these links, with
+    # the tenant headers; without them the answer is 400. LOCAL_STORAGE_BASE_URL wins; otherwise it is
     # built from the platform-wide STORAGE_SERVICE_URL in platform.env.
     base-url: ${LOCAL_STORAGE_BASE_URL:${STORAGE_SERVICE_URL:http://localhost:8030}/api/v1/media/serve}
   s3:
@@ -165,7 +164,7 @@ media:
   # project_storage.max_bytes in the database, set at runtime through
   # /internal/quota/project. Per-file limits are deployment configuration; total
   # capacity is tenant data. Keeping them apart is what stops onboarding a new
-  # tenant from requiring a deploy (ADR-012).
+  # tenant from requiring a deploy.
   validation:
     max-bytes: ${MEDIA_MAX_BYTES:16777216}          # 16 MB — WhatsApp media ceiling
     inspection-header-bytes: 8192
@@ -267,8 +266,7 @@ security:
   # Internal API-key auth: off unless INTERNAL_API_AUTH_ENABLED=true (platform-wide switch;
   # SECURITY_API_KEY_ENABLED is still honoured). The prod profile turns it on.
   api-key-enabled: ${INTERNAL_API_AUTH_ENABLED:${SECURITY_API_KEY_ENABLED:false}}
-  # Callers present their key in X-Internal-Api-Key (API Standard name, fixed
-  # in HeaderNames). The pre-standard X-Api-Key is NOT accepted.
+  # Callers present their key in X-Internal-Api-Key.
   #
   # Inbound keys are INTERNAL_API_KEY_<CALLER> (platform-wide naming); the older
   # <CALLER>_SERVICE_API_KEY names are still honoured. Each must hold the same value as the key
@@ -294,7 +292,7 @@ security:
       # quota:overdraft: customers' inbound WhatsApp attachments are stored with
       # X-Quota-Policy: overdraft — counted against the quota, never refused by it.
       scopes: [media:read, media:write, quota:overdraft]
-    # The API gateway: every browser call to /api/v1/media/** and /api/v1/quota (gateway memory D57). Its
+    # The API gateway: every browser call to /api/v1/media/** and /api/v1/quota. Its
     # GATEWAY_INTERNAL_API_KEY (or _STORAGE) holds the same value. Only what a user may do: no permanent
     # delete (compliance erasure), no overdraft, no quota admin. The user is X-User-Id (audit actor).
     - id: gateway
@@ -303,8 +301,7 @@ security:
 
 
 # ─── Audit events ──────────────────────────────────────────────────────────
-# Business changes are published to Kafka after commit (docs/01-architecture.md
-# §9). Bound to AuditProperties; its Java defaults equal these defaults.
+# Business changes are published to Kafka after commit . Bound to AuditProperties; its Java defaults equal these defaults.
 # AUDIT_ENABLED=false switches publishing off (events are logged at DEBUG); the
 # APIs behave exactly the same either way.
 audit:
@@ -319,10 +316,10 @@ audit:
     await-termination-seconds: ${AUDIT_PUBLISHER_AWAIT_TERMINATION_SECONDS:15}
     thread-name-prefix: ${AUDIT_PUBLISHER_THREAD_NAME_PREFIX:audit-publisher-}
 
-# ─── Company API Standard ──────────────────────────────────────────────────
+# ─── API rules ──────────────────────────────────────────────────
 api:
   # 400 IDEMPOTENCY_KEY_REQUIRED when an upload/create arrives without
-  # X-Idempotency-Key. The standard makes it required on create APIs.
+  # X-Idempotency-Key.
   idempotency-key-required: ${API_IDEMPOTENCY_KEY_REQUIRED:true}
 
 cors:
@@ -335,13 +332,11 @@ cors:
 
 rate-limit:
   enabled: true
-  fail-open: true          # availability over enforcement (ADR-007)
+  fail-open: true          # availability over enforcement
   rules:
     upload-per-user:    { capacity: 60,   refill-tokens: 60,   refill-period: PT1M }
     upload-per-project: { capacity: 300,  refill-tokens: 300,  refill-period: PT1M }
     read-per-project:   { capacity: 1000, refill-tokens: 1000, refill-period: PT1M }
-    # New: the predecessor's limiter recognised only /upload and /media/{id}, so
-    # the one route streaming unbounded bytes fell to a shared default bucket.
     serve-per-project:  { capacity: 500,  refill-tokens: 500,  refill-period: PT1M }
     # Profile pictures count against no quota, so the number of uploads is what bounds them.
     profile-image-upload-per-user: { capacity: 10, refill-tokens: 10, refill-period: PT1H }
@@ -350,10 +345,9 @@ rate-limit:
   bandwidth-bytes-per-minute:
     upload-per-org: 5368709120
 
-# Service discovery (doc 106): registers as storage-service, so template, contact and messaging
-# find this service by name instead of a fixed address. Safe since ADR-010: a caller needs its API
-# key before any tenant header is read. Storage calls no other service, so it does not read the
-# registry.
+# Service discovery: registers as storage-service, so template, contact and messaging
+# find this service by name instead of a fixed address. Storage calls
+# no other service, so it does not read the registry.
 eureka:
   client:
     enabled: ${EUREKA_ENABLED:true}
@@ -364,7 +358,7 @@ eureka:
   instance:
     # The address the callers reach: the IP, not a host name they may not resolve.
     prefer-ip-address: ${EUREKA_PREFER_IP_ADDRESS:true}
-    # Unique per running copy, so two copies never overwrite each other's entry (doc 106 section F).
+    # Unique per running copy, so two copies never overwrite each other's entry.
     instance-id: ${spring.application.name}:${random.value}
 
 management:
@@ -405,14 +399,8 @@ springdoc:
 # Everything about logging is controlled from here. No profile sets
 # `logging.config`, so no XML file owns any part of this — which is deliberate.
 # The moment one does, Logback takes over completely and EVERY `logging.*`
-# property below is silently ignored, including the levels. That is exactly
-# what the prod profile used to do via `logging.config: classpath:logback-prod.xml`;
-# JSON output there is now `logging.structured.format.console` instead.
-#
-# `src/main/resources/logback-prod.xml` is consequently dead. It is not named
-# `logback.xml` or `logback-spring.xml`, so Boot does not auto-detect it and
-# nothing references it — it is safe to delete. Do not re-point `logging.config`
-# at it without also moving these settings.
+# property below is silently ignored, including the levels. JSON
+# output in the prod profile comes from `logging.structured.format.console`.
 #
 # Every logger in the service is declared by Lombok's @Slf4j, so a logger's name
 # is always the class it sits in. That is what makes the `level:` map below

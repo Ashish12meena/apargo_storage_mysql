@@ -4,10 +4,8 @@ import java.util.Arrays;
 import java.util.Optional;
 
 /**
- * Permissions carried as JWT claims. Scope grants the ABILITY; the tenant claim
- * bounds the REACH. Both are required — {@code media:delete} does not permit
- * deleting another tenant's file, because every lookup is tenant-scoped
- * independently of scope.
+ * Permissions of a calling service, configured per API key ({@code security.clients[].scopes}). A scope
+ * says what a caller may do, not to whose files: every lookup is tenant-scoped on its own.
  */
 public enum Scope {
 

@@ -18,7 +18,7 @@ import org.springframework.core.io.ClassPathResource;
 /**
  * The API gateway's client as application.yml declares it: every browser call reaches storage as this caller once
  * {@code INTERNAL_API_AUTH_ENABLED} is on, so it must authenticate, carry only what a user may do, and fail the
- * start-up when its key is missing (gateway memory D57).
+ * start-up when its key is missing.
  */
 class GatewayClientTest {
 

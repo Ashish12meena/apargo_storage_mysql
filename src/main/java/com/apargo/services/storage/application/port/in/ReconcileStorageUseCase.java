@@ -17,10 +17,7 @@ public interface ReconcileStorageUseCase {
      */
     int reconcileQuotaUsage();
 
-    /**
-     * Objects in storage with no row. Undetectable in the predecessor, which sums
-     * database rows — so an object with no row is invisible.
-     */
+    /** Removes objects in storage that have no row. */
     int reclaimOrphanedObjects();
 
     /** Removes dispatched outbox rows and expired idempotency records. */

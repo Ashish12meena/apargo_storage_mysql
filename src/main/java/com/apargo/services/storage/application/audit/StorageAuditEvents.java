@@ -291,10 +291,8 @@ public class StorageAuditEvents {
     // ───────────────────────────── REQUESTS ─────────────────────────────
 
     /**
-     * A request this service answered with a 5xx. The caller sees only the
-     * generic message; this event says what failed and where, so the cause is
-     * found from the trace id without the server log (doc 39). No request body
-     * and no exception message.
+     * A request answered with a 5xx. The caller sees only the generic message; this event says what failed
+     * and where, so the cause can be found from the trace id. No request body and no exception message.
      *
      * @param route the matched route pattern when there is one, so no media id or
      *              storage key in the path reaches the audit trail

@@ -1,11 +1,8 @@
 package com.apargo.services.storage.domain.media;
 
 /**
- * Public identifier of a media object.
- *
- * <p>OPEN DECISION OD-2: this is the auto-increment surrogate key, which is
- * enumerable and leaks volume. Tenant-scoped lookups mean enumeration yields 404s
- * rather than data, so the residual risk is volume disclosure only.
+ * Public identifier of a media object: the auto-increment row id. It can be guessed, but every lookup is
+ * tenant-scoped, so guessing gives 404s and only reveals how many files exist.
  */
 public record MediaId(long value) {
 

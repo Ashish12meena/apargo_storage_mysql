@@ -8,10 +8,8 @@ import java.util.List;
 /**
  * Transactional outbox.
  *
- * <p>{@link #append} MUST be called inside the same transaction as the state
- * change that produced the event. That atomicity is why a table is used instead of
- * publishing directly to a broker: a direct publish cannot be made atomic with a
- * database commit without two-phase commit or a loss window (ADR-006).
+ * <p>{@link #append} MUST be called inside the same transaction as the state change that produced the
+ * event: a direct publish to a broker cannot be made atomic with a database commit.
  */
 public interface OutboxPort {
 

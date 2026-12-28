@@ -36,18 +36,14 @@ import org.springframework.web.filter.CorsFilter;
  *   5 RateLimitFilter        keys on the authenticated tenant, not a spoofable header
  * </pre>
  *
- * <p>Only API Standard header names are read (X-Internal-Api-Key,
- * X-Idempotency-Key, X-Request-Id); there are no aliases for older names.
- *
  * <p>The access log wraps authentication and rate limiting, so a 401 or a 429
  * produces an access line like any other request — traffic that never got
  * through is precisely the traffic worth seeing. Only the relative order
  * matters to {@code FilterRegistrationBean}.
  *
- * <p>Servlet filters, not Spring Security: the design in docs/09 requires running
- * before the dispatcher, which HandlerInterceptors do not.
+ * <p>Servlet filters, so that they run before the dispatcher, which HandlerInterceptors do not.
  *
- * <p>Authentication is a shared API key per calling service (ADR-010, revised).
+ * <p>Authentication is a shared API key per calling service.
  * {@code ApiKeyAuthenticator} is the seam.
  *
  * <p>Bean naming convention: every method returns a {@link FilterRegistrationBean}

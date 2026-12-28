@@ -18,9 +18,9 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Storage registers in Eureka as storage-service, so template, contact and messaging find it by name
- * (doc 106). Reads this service's own application.yml and binds it as the Eureka client does,
- * without connecting to a Eureka server.
+ * Storage registers in Eureka as storage-service, so template, contact and messaging find it by name.
+ * Reads this service's own application.yml and binds it as the Eureka client does, without connecting to a
+ * Eureka server.
  */
 class EurekaRegistrationSettingsTest {
 

@@ -3,7 +3,7 @@ package com.apargo.services.storage.domain.exception;
 import com.apargo.services.storage.common.error.ErrorCode;
 import com.apargo.services.storage.domain.quota.QuotaScope;
 
-/** Maps to 507, preserved from the predecessor for downstream compatibility. */
+/** Maps to 507, which clients already handle. */
 public class QuotaExceededException extends DomainException {
 
     private final transient QuotaScope scope;

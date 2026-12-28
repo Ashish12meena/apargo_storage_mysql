@@ -8,7 +8,7 @@ import com.apargo.services.storage.domain.shared.ByteSize;
  * <p>The invariant {@code used <= max} is enforced in the DATABASE by a
  * conditional UPDATE, not here. This type serves the read side, the reconciliation
  * job, and threshold alerting. It is deliberately NOT the mechanism that makes
- * concurrent reservation safe (ADR-003).
+ * concurrent reservation safe.
  */
 public record Quota(QuotaScope scope, long orgId, Long projectId, ByteSize max, ByteSize used) {
 

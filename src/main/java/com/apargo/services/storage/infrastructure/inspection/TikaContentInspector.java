@@ -16,17 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 
-/**
- * Magic-byte detection over a bounded prefix of the file.
- *
- * <p>The predecessor's only content check was the {@code Content-Type} the client
- * put in the multipart header; nothing read the file. An HTML document with
- * embedded script labelled {@code image/png} passed validation and was stored as
- * an image.
- *
- * <p>Cost is flat in file size: the same 8 KB is examined for a 5 KB file and a
- * 500 MB one.
- */
+/** Detects the type from the first bytes of the file, so the cost does not grow with file size. */
 @Component
 @Slf4j
 public class TikaContentInspector implements ContentInspectorPort {

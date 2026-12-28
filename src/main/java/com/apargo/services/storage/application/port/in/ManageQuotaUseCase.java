@@ -13,6 +13,6 @@ public interface ManageQuotaUseCase {
 
     QuotaView getProjectQuota(TenantRef tenant);
 
-    /** The caller's own quota. The predecessor gave tenants no way to see usage. */
+    /** The caller's own quota. */
     QuotaView getForTenant(TenantRef tenant);
 }

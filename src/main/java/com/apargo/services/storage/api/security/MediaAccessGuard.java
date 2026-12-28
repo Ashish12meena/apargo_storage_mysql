@@ -43,12 +43,9 @@ public class MediaAccessGuard {
     }
 
     /**
-     * Asserts the storage key lies under the principal's own prefix.
-     *
-     * <p>Required on every path that resolves a key to bytes. The predecessor's
-     * serve controller had only path-traversal protection and relied entirely on
-     * UUIDs being unguessable, so a key leaked through a log line, a Referer
-     * header, or a shared link was a cross-tenant read.
+     * Asserts the storage key lies under the principal's own prefix. Required on every path that resolves a
+     * key to bytes: a key leaked through a log line, a Referer header or a shared link must not be enough
+     * to read another tenant's file.
      */
     public void requireKeyOwnership(Media media, TenantPrincipal principal) {
         if (!media.storageKey().belongsTo(principal.tenant())) {

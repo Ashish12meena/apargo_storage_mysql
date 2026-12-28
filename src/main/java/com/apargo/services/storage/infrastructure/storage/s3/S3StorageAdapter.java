@@ -46,20 +46,10 @@ import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Implements {@link StoragePort} against S3 or MinIO. The production backend.
+ * Implements {@link StoragePort} against S3 or MinIO. The backend of the prod profile.
  *
- * <p>Fixes relative to the predecessor, each of which was a live defect:
- * <ul>
- *   <li>{@link S3Presigner} is a SINGLETON injected here, not constructed and torn
- *       down inside try-with-resources on every call.</li>
- *   <li>A failed presign THROWS. The predecessor fell back to an unsigned URL for a
- *       PRIVATE object — a URL guaranteed to 403, reaching the user as a broken
- *       file rather than a clean error.</li>
- *   <li>CloudFront selection is live, not commented out. Without it every read is
- *       billed at S3 egress and the CDN is bypassed entirely.</li>
- *   <li>Server-side encryption is asserted on the request rather than assumed from
- *       an unverified bucket default.</li>
- * </ul>
+ * <p>A failed presign throws, and server-side encryption is asserted on the request rather than assumed from
+ * a bucket default.
  */
 @Slf4j
 public class S3StorageAdapter implements StoragePort {
@@ -309,10 +299,7 @@ public class S3StorageAdapter implements StoragePort {
         }
     }
 
-    /**
-     * Prefers CloudFront when configured. The predecessor had this commented out,
-     * so every read was billed at S3 egress with the CDN bypassed.
-     */
+    /** Prefers CloudFront when configured: cheaper than S3 egress. */
     @Override
     public String presignGet(StorageKey key, Duration ttl) {
         String cdn = properties.s3().cloudfrontDomain();

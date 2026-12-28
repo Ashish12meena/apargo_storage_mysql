@@ -9,7 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Maps a failure to the audit {@code error} block (Implementation Guide §9).
+ * Maps a failure to the audit {@code error} block.
  *
  * <ul>
  *   <li>{@code code} is the service's own {@link ErrorCode}.</li>

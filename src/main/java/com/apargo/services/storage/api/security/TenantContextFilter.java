@@ -17,30 +17,16 @@ import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Authenticates the caller by API key, then establishes the
- * {@link TenantPrincipal} from that caller plus the tenant headers.
+ * Authenticates the caller by API key, then establishes the {@link TenantPrincipal} from that caller
+ * plus the tenant headers.
  *
- * <p>A servlet {@code Filter}, not a {@code HandlerInterceptor}: interceptors run
- * inside the dispatcher, so they are skipped on error dispatches and on requests
- * that never reach a handler. The predecessor used an interceptor AND excluded
- * {@code /api/v1/media/serve/**} from it, so the file-serving path had no tenant
- * context at all.
+ * <p>A servlet {@code Filter}, not a {@code HandlerInterceptor}: interceptors are skipped on error
+ * dispatches and on requests that never reach a handler.
  *
- * <p>What this model does and does not give you:
- * <ul>
- *   <li><b>Does:</b> only holders of a configured key can reach the API. An
- *       arbitrary caller on the network can no longer act as any tenant, which is
- *       the predecessor's central defect.</li>
- *   <li><b>Does not:</b> stop an authenticated caller asserting a tenant that is
- *       not theirs. Pin a client to a fixed tenant
- *       ({@code security.clients[].fixed-org-id}) where that matters.</li>
- * </ul>
+ * <p>The key says who is calling, not which tenant is theirs: an authenticated caller may name any tenant.
+ * Pin a client with {@code security.clients[].fixed-org-id} where that matters.
  *
- * <p>Ordering lives in {@code SecurityConfig} via
- * {@code FilterRegistrationBean#setOrder}, which is authoritative for
- * registration-bean filters. There is deliberately no {@code @Order} here: it
- * would be silently ignored, so editing it to reorder the chain would appear to
- * do nothing.
+ * <p>Ordering lives in {@code SecurityConfig}: an {@code @Order} on a filter registered there is ignored.
  */
 @Slf4j
 public class TenantContextFilter extends OncePerRequestFilter {
@@ -72,9 +58,8 @@ public class TenantContextFilter extends OncePerRequestFilter {
         try {
             Resolution resolution = resolve(request);
             if (resolution.principal() == null) {
-                // 401 when the caller is not authenticated; 400 when it is but the
-                // tenant headers are missing or unusable (API Standard §6: a
-                // header that can't be read is BAD_REQUEST, not an auth failure).
+                // 401 when the caller is not authenticated; 400 when it is but the tenant headers are missing or
+                // unusable.
                 if (resolution.failure() == ErrorCode.BAD_REQUEST) {
                     errorWriter.write(request, response, ErrorCode.BAD_REQUEST,
                             "Missing or invalid header '" + HeaderNames.ORG_ID + "' or '"
@@ -111,8 +96,7 @@ public class TenantContextFilter extends OncePerRequestFilter {
         Long projectId = parseLong(request.getHeader(HeaderNames.PROJECT_ID));
 
         if (!authenticator.enabled()) {
-            // Development only. StartupAssertions fails the boot if this is false
-            // under the prod profile.
+            // The prod profile turns the key check on; nothing else does.
             return Resolution.of(authenticator.anonymousDevPrincipal(orgId, projectId), ErrorCode.BAD_REQUEST);
         }
 
@@ -136,10 +120,7 @@ public class TenantContextFilter extends OncePerRequestFilter {
         return Resolution.of(principal, ErrorCode.BAD_REQUEST);
     }
 
-    /**
-     * Never throws. The predecessor called {@code Long.valueOf} unguarded inside an
-     * interceptor, so a non-numeric header produced a 500. It is now a 400.
-     */
+    /** Null for a missing or non-numeric header, so it becomes a 400 and not a 500. */
     private Long parseLong(String raw) {
         if (raw == null || raw.isBlank()) {
             return null;

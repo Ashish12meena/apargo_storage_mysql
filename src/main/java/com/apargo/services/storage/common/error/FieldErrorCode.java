@@ -3,12 +3,10 @@ package com.apargo.services.storage.common.error;
 import java.util.Map;
 
 /**
- * Field-level codes for {@code errors[].code} (API Standard §6).
+ * Field-level codes for {@code errors[].code}.
  *
- * <p>Bean Validation reports the constraint that failed ({@code NotBlank},
- * {@code Size}, ...). {@link #fromConstraint(String)} translates that into the
- * standard vocabulary so the frontend never sees Java annotation names.
-
+ * <p>{@link #fromConstraint(String)} translates the Bean Validation constraint that failed
+ * ({@code NotBlank}, {@code Size}, ...), so a client never sees Java annotation names.
  */
 public enum FieldErrorCode {
     REQUIRED,

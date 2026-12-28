@@ -15,15 +15,10 @@ import java.util.Optional;
 /**
  * Media persistence.
  *
- * <p>CRITICAL CONSTRAINT: there is no tenant-blind lookup on this interface. No
- * {@code findById(MediaId)}, no {@code deleteById(MediaId)}. The predecessor's
- * {@code deleteById(Long)} took no tenant scope, so wiring it to a controller was
- * a direct IDOR against an auto-increment id. Removing the method makes that class
- * of bug unwritable rather than merely discouraged.
+ * <p>There is deliberately no tenant-blind lookup ({@code findById}, {@code deleteById}): media ids are
+ * sequential, so one wired to a controller would open every tenant's files.
  *
- * <p>The {@code *ForMaintenance} methods are the deliberate exception, used only by
- * schedulers running as {@code Actor.SYSTEM}. They are named to be conspicuous in
- * review and are covered by an ArchUnit rule restricting their callers.
+ * <p>The {@code *ForMaintenance} methods are the exception, for the scheduled jobs and outbox handlers only.
  */
 public interface MediaRepositoryPort {
 

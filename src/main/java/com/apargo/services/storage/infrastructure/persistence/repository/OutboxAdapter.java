@@ -16,7 +16,7 @@ import java.util.List;
  *
  * <p>{@code append} must be called inside the same transaction as the state change
  * that produced the event. That atomicity is why a table is used instead of
- * publishing straight to a broker (ADR-006).
+ * publishing straight to a broker.
  */
 @Repository
 public class OutboxAdapter implements OutboxPort {

@@ -14,22 +14,12 @@ import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Lease-based lock in {@code scheduler_lock}.
+ * Lease-based lock in {@code scheduler_lock}. In the database, not Redis: the lock lives in the same store
+ * as the data it guards.
  *
- * <p>Database, not Redis: the lock lives in the same store as the data it guards,
- * so it cannot be lost by an independent failure. Reconciliation runs once a night,
- * so latency is irrelevant and correctness is not (ADR-008).
- *
- * <p>Transactions are opened with an explicit {@link TransactionTemplate} rather
- * than {@code @Transactional}. This is not a style choice. {@link #runIfAcquired}
- * calls {@link #tryAcquire} and {@link #release} on {@code this}, and a self-call
- * never crosses the Spring proxy — so with the annotation the lock statements ran
- * with NO transaction at all, and {@code tryAcquire}'s {@code @Modifying} native
- * query threw {@code TransactionRequiredException} on every pass. Because each
- * job's own try/catch sits inside the lambda, the throw escaped before the task
- * ran: every locked job (session sweep, media purge, quota reconciliation, orphan
- * reclaim, record retention) silently never executed while the service stayed
- * healthy. A template works identically whether called through the proxy or not.
+ * <p>Uses {@link TransactionTemplate}, not {@code @Transactional}: {@link #runIfAcquired} calls
+ * {@link #tryAcquire} and {@link #release} on {@code this}, which bypasses the Spring proxy, so with the
+ * annotation the lock statements would run without a transaction and every locked job would fail.
  */
 @Repository
 @Slf4j

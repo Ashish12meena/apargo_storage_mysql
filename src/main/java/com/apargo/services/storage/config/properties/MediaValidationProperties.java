@@ -9,17 +9,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * {@code media.validation.*} — the SINGLE source of upload limits and allowlists.
+ * {@code media.validation.*}: the single source of upload limits and allowed types.
  *
- * <p>Limits are GLOBAL. Every organisation and project gets the same per-file
- * ceiling and the same MIME allowlist; changing them is a YAML edit and a
- * restart (ADR-012).
- *
- * <p>What DOES vary per tenant is total storage capacity, and that already has a
- * home: {@code project_storage.max_bytes} in the database, set at runtime through
- * the provisioning API. Per-file limits are deployment configuration; total
- * capacity is tenant data. Keeping them in separate stores is deliberate — it is
- * what stops tenant onboarding from requiring a deploy.
+ * <p>The same for every organisation and project, so changing them needs a restart. What varies per tenant is
+ * total capacity: {@code project_storage.max_bytes} in the database, set through the provisioning API.
  */
 @Validated
 @ConfigurationProperties(prefix = "media.validation")

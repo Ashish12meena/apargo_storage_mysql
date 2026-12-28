@@ -11,7 +11,7 @@ import java.util.Map;
  * {@code rate-limit.*}
  *
  * @param failOpen defaults TRUE: refusing all traffic because the rate limiter is
- *                 down converts a degradation into an outage (ADR-007).
+ *                 down converts a degradation into an outage.
  */
 @Validated
 @ConfigurationProperties(prefix = "rate-limit")

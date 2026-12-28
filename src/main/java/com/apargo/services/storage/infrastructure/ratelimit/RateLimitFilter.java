@@ -21,19 +21,10 @@ import java.io.IOException;
 import java.time.Duration;
 
 /**
- * Layered limiting so one tenant cannot exhaust the service and one user cannot
- * exhaust their tenant.
+ * Limits requests per project, and per caller for uploads. Runs after authentication, so the limits key on
+ * the resolved tenant; a request without one falls back to a bucket per IP.
  *
- * <p>Runs AFTER authentication, so limits key on a verified tenant rather than a
- * spoofable header. Unauthenticated traffic falls back to a per-IP bucket.
- *
- * <p>{@code /serve/**} is covered explicitly. The predecessor's limiter recognised
- * only {@code /upload} and {@code /media/{id}}, so the one route that streams
- * unbounded bytes off disk fell to a shared default bucket.
- *
- * <p>Ordering lives in {@code SecurityConfig} via
- * {@code FilterRegistrationBean#setOrder}, which is authoritative for
- * registration-bean filters — an {@code @Order} here would be silently ignored.
+ * <p>Ordering lives in {@code SecurityConfig}: an {@code @Order} on a filter registered there is ignored.
  */
 public class RateLimitFilter extends OncePerRequestFilter {
 
@@ -55,22 +46,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        // Batch upload is NOT rate limited. It is a service-to-service path
-        // reached only by an authenticated internal caller, and it is already
-        // bounded by two harder limits that a token bucket would only duplicate:
-        // storage.max-files-per-batch caps files per request, and the multipart
-        // max-request-size caps bytes per request.
-        //
-        // A per-caller bucket here was actively wrong, not merely redundant. The
-        // only identity an API-key caller carries is the CLIENT id, so every
-        // organisation and project sharing that client shared one bucket — one
-        // busy tenant would have throttled every other tenant's uploads. Keying
-        // per org/project instead would not fix it either, since the point of
-        // this endpoint is that one upstream service submits work on behalf of
-        // all of them.
-        //
-        // The tenant-facing single-file routes remain limited; only this path is
-        // exempt.
+        // Batch upload is not rate limited: one upstream service submits it on behalf of every tenant, and the
+        // only identity it carries is that service's client id, so all tenants would share one bucket. The file
+        // count and request size limits bound it instead.
         String path = request.getRequestURI();
         // Public profile images arrive through the gateway, so every viewer has the gateway's IP here and
         // would share one bucket. The gateway limits them per real client IP.
@@ -134,9 +112,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
     }
 
     /**
-     * Keys on the VERIFIED tenant where available. Anonymous traffic keys on the
-     * client IP as the TCP peer address — the predecessor took
-     * {@code X-Forwarded-For} verbatim, so any caller could spoof a fresh bucket.
+     * Keys on the resolved tenant where available, otherwise on the TCP peer address. {@code X-Forwarded-For}
+     * is not read: a caller could forge it to get a fresh bucket.
      */
     private String resolveKey(HttpServletRequest request, String ruleName) {
         if (request.getAttribute(ProfileImageUserFilter.USER_ID) instanceof Long userId) {

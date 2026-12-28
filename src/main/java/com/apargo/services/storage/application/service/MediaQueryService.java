@@ -17,13 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 
-/**
- * Read side.
- *
- * <p>Absorbs the read methods that lived on the predecessor's unwired upload
- * orchestrator — the class was half-live, so deleting it wholesale would have
- * broken every read path (docs/17, R-7).
- */
+/** Read side. */
 @Service
 public class MediaQueryService implements QueryMediaUseCase {
 

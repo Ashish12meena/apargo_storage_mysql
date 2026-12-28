@@ -2,13 +2,7 @@ package com.apargo.services.storage.domain.media;
 
 import java.util.Locale;
 
-/**
- * Broad classification of stored content.
- *
- * <p>Per-type byte ceilings deliberately do NOT live here. The predecessor
- * hardcoded them in this enum while configuration declared two further, differing
- * sets. Limits live in configuration only (docs/13 §4).
- */
+/** Broad classification of stored content. Size limits per type live in configuration, not here. */
 public enum MediaType {
 
     IMAGE,

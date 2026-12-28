@@ -3,7 +3,7 @@
 # Addresses (MySQL, Redis, Kafka, STORAGE_SERVICE_URL) and the database name/credentials are NOT
 # set here: they come from ../platform.env (or ./.env), with application.yml holding the fallback.
 # Every value below is a ${VAR:default} placeholder, because .env and platform.env rank BELOW this
-# file and can only reach it through a placeholder (docs/configuration/02 §2, rule P1).
+# file and can only reach it through a placeholder.
 
 spring:
   jpa:

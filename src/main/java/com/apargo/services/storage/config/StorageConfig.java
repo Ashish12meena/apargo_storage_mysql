@@ -15,22 +15,12 @@ import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import java.net.URI;
 import lombok.extern.slf4j.Slf4j;
 
-/**
- * Selects exactly one {@link StoragePort}.
- *
- * <p>Replaces the predecessor's pair of {@code @ConditionalOnProperty} beans,
- * under which enabling both or neither was a silent misconfiguration — the second
- * case failing at the first upload with a missing-bean error rather than at boot.
- */
+/** Selects exactly one {@link StoragePort}, from {@code storage.active-provider}. */
 @Configuration
 @Slf4j
 public class StorageConfig {
 
-    /**
-     * SINGLETON. The predecessor constructed and closed a presigner inside
-     * try-with-resources on every call, paying credential resolution and region
-     * setup on the hottest small operation.
-     */
+    /** A singleton: building one resolves credentials and region, too costly per call. */
     @Bean(destroyMethod = "close")
     public S3Presigner s3Presigner(StorageProperties properties) {
         S3Presigner.Builder builder = S3Presigner.builder()
@@ -83,8 +73,7 @@ public class StorageConfig {
     public StoragePort storagePort(StorageProperties properties, S3Client s3Client,
                                    S3Presigner presigner) {
         if (properties.isLocal()) {
-            log.warn("LOCAL filesystem storage selected. Development use only "
-                    + "— production startup is blocked by StartupAssertions.");
+            log.warn("LOCAL filesystem storage selected: files are visible to this running copy only.");
             return new LocalFileSystemStorageAdapter(properties);
         }
         log.info("S3-family storage selected: provider={} bucket={} cdn={}",

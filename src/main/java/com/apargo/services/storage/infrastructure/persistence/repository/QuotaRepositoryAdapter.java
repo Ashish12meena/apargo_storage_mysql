@@ -18,14 +18,11 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * Implements {@link QuotaRepositoryPort} over JPA.
  *
- * <p>Reservation is ONE conditional statement per scope, issued as a
- * {@code @Modifying} bulk update. The invariant {@code used <= max} lives in the
- * WHERE clause, so the database enforces it and no row lock or retry loop is
- * needed. Rows-affected says whether we won.
+ * <p>Reservation is ONE conditional statement per scope. The rule {@code used <= max} is in the WHERE
+ * clause, so the database enforces it; rows-affected says whether we won.
  *
- * <p>Lock ordering is PROJECT then ORG, always, never reversed — that is what
- * prevents deadlock between concurrent uploads to different projects of one
- * organisation (ADR-003).
+ * <p>Lock ordering is PROJECT then ORG, always: that is what prevents deadlock between concurrent uploads to
+ * different projects of one organisation.
  */
 @Repository
 @Slf4j
@@ -53,10 +50,8 @@ public class QuotaRepositoryAdapter implements QuotaRepositoryPort {
         }
         // 2. ORG second, always.
         if (orgRepo.reserve(tenant.orgId(), amount.value()) == 0) {
-            // NO manual compensation for the project increment above. The caller
-            // turns this result into an exception, which rolls back the enclosing
-            // transaction and undoes it. The predecessor hand-wrote a compensating
-            // decrement inside a transaction that was about to roll back anyway.
+            // No manual compensation for the project increment above: the caller turns this result into an
+            // exception, which rolls the transaction back.
             return diagnose(QuotaScope.ORG, tenant, amount, findOrgQuota(tenant.orgId()));
         }
         return new QuotaReservation.Reserved(tenant, amount);
