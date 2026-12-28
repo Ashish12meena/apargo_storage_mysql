@@ -19,10 +19,13 @@ interface OutboxJpaRepository extends JpaRepository<OutboxEventEntity, Long> {
      * <p>Native because JPQL has no SKIP LOCKED. Hibernate can express it through a
      * lock-timeout hint, but the SQL states the intent plainly and this is the one
      * query where the locking behaviour IS the design.
+     *
+     * <p>An {@code IN_FLIGHT} row whose {@code next_retry_at} has passed was being handled when a replica
+     * stopped, so it is claimed again.
      */
     @Query(value = """
             SELECT * FROM outbox_event
-             WHERE status = 'PENDING' AND (next_retry_at IS NULL OR next_retry_at <= :now)
+             WHERE status IN ('PENDING', 'IN_FLIGHT') AND (next_retry_at IS NULL OR next_retry_at <= :now)
              ORDER BY id
              LIMIT :batchSize
              FOR UPDATE SKIP LOCKED
@@ -30,8 +33,9 @@ interface OutboxJpaRepository extends JpaRepository<OutboxEventEntity, Long> {
     List<OutboxEventEntity> claimBatch(@Param("now") Instant now, @Param("batchSize") int batchSize);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("UPDATE OutboxEventEntity e SET e.status = 'IN_FLIGHT' WHERE e.id IN :ids")
-    int markInFlight(@Param("ids") List<Long> ids);
+    @Query("UPDATE OutboxEventEntity e SET e.status = 'IN_FLIGHT', e.nextRetryAt = :claimedUntil "
+            + "WHERE e.id IN :ids")
+    int markInFlight(@Param("ids") List<Long> ids, @Param("claimedUntil") Instant claimedUntil);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE OutboxEventEntity e SET e.status = 'DISPATCHED', e.dispatchedAt = :now, "
@@ -54,10 +58,4 @@ interface OutboxJpaRepository extends JpaRepository<OutboxEventEntity, Long> {
               FROM outbox_event WHERE status IN ('PENDING', 'IN_FLIGHT')
             """, nativeQuery = true)
     long oldestPendingAgeSeconds();
-
-    /** Recovers rows stuck IN_FLIGHT because a replica died mid-dispatch. */
-    @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("UPDATE OutboxEventEntity e SET e.status = 'PENDING' "
-            + "WHERE e.status = 'IN_FLIGHT' AND e.createdAt < :cutoff")
-    int requeueStale(@Param("cutoff") Instant cutoff);
 }

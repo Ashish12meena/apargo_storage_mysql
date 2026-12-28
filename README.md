@@ -40,7 +40,12 @@ Profiles: `dev` is the default and is used on the dev server. Hibernate updates 
 ./mvnw clean verify
 ```
 
-The tests need no running MySQL, Redis or Kafka.
+The tests need no running MySQL, Redis or Kafka. `StorageMySqlTest` checks the migrations and the SQL, and is
+skipped unless you give it a MySQL. It creates the schema `nc_test_storage`; never point it at a shared server:
+
+```bash
+./mvnw test -Dtest=StorageMySqlTest -Dstorage.mysql.url=jdbc:mysql://127.0.0.1:3407/
+```
 
 ## Run locally
 

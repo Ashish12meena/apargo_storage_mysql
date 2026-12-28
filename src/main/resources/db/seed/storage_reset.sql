@@ -2,7 +2,7 @@
 -- storage-service — FULL RESET (drop everything)
 --
 -- DESTRUCTIVE. Drops every table this service owns, including the Flyway
--- history, so the next boot re-runs V1..V8 from scratch. Intended for local
+-- history, so the next boot re-runs V1..V9 from scratch. Intended for local
 -- and for rebuilding a broken environment, never for production.
 --
 -- Stored objects are NOT touched. Dropping `media` removes the rows that
@@ -43,10 +43,10 @@ DROP TABLE IF EXISTS project_storage;     -- V1
 DROP TABLE IF EXISTS org_storage;         -- V1
 
 -- ── Flyway ─────────────────────────────────────────────────────────────────
--- Without this the schema is empty but Flyway still believes V1..V8 ran, and
+-- Without this the schema is empty but Flyway still believes V1..V9 ran, and
 -- the service boots against no tables at all. Dropping it is what makes the
 -- reset actually complete.
-DROP TABLE IF EXISTS flyway_schema_history;
+DROP TABLE IF EXISTS storage_flyway_schema_history;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -57,4 +57,4 @@ FROM information_schema.tables
 WHERE table_schema = DATABASE()
   AND table_name IN ('org_storage', 'project_storage', 'media', 'upload_session',
                      'idempotency_record', 'outbox_event', 'media_audit',
-                     'scheduler_lock', 'flyway_schema_history');
+                     'scheduler_lock', 'storage_flyway_schema_history');

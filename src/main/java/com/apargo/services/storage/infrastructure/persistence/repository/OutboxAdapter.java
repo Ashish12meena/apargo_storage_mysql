@@ -5,9 +5,11 @@ import com.apargo.services.storage.domain.event.DomainEvent;
 import com.apargo.services.storage.infrastructure.persistence.entity.OutboxEventEntity;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
@@ -19,7 +21,11 @@ import java.util.List;
  * publishing straight to a broker.
  */
 @Repository
+@Slf4j
 public class OutboxAdapter implements OutboxPort {
+
+    /** Far longer than one batch takes. After it, an event claimed by a stopped replica is claimed again. */
+    private static final Duration CLAIM_LEASE = Duration.ofMinutes(10);
 
     private final OutboxJpaRepository jpa;
     private final ObjectMapper objectMapper;
@@ -57,13 +63,17 @@ public class OutboxAdapter implements OutboxPort {
     @Override
     @Transactional
     public List<OutboxRecord> claimBatch(int limit) {
-        List<OutboxEventEntity> claimed = jpa.claimBatch(Instant.now(), limit);
+        Instant now = Instant.now();
+        List<OutboxEventEntity> claimed = jpa.claimBatch(now, limit);
         if (claimed.isEmpty()) {
             return List.of();
         }
-        // Marked IN_FLIGHT inside the same transaction that holds the row locks, so
-        // a crash before dispatch leaves them reclaimable by the stale sweep.
-        jpa.markInFlight(claimed.stream().map(OutboxEventEntity::getId).toList());
+        long abandoned = claimed.stream().filter(e -> "IN_FLIGHT".equals(e.getStatus())).count();
+        if (abandoned > 0) {
+            log.warn("handling {} outbox event(s) again: the service stopped while handling them", abandoned);
+        }
+        // Inside the same transaction that holds the row locks.
+        jpa.markInFlight(claimed.stream().map(OutboxEventEntity::getId).toList(), now.plus(CLAIM_LEASE));
 
         return claimed.stream()
                 .map(e -> new OutboxRecord(e.getId(), e.getAggregateType(), e.getAggregateId(),
@@ -100,10 +110,5 @@ public class OutboxAdapter implements OutboxPort {
     @Transactional(readOnly = true)
     public long oldestPendingAgeSeconds() {
         return jpa.oldestPendingAgeSeconds();
-    }
-
-    @Transactional
-    public int requeueStale(Instant staleBefore) {
-        return jpa.requeueStale(staleBefore);
     }
 }

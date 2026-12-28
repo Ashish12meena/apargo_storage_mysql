@@ -110,7 +110,7 @@ public class MediaUploadService implements UploadMediaUseCase {
                 });
     }
 
-    /** Resolves a previously-stored media id back into a response. */
+    /** Resolves a stored media id back into a response; empty when the file has been deleted since. */
     private Optional<MediaView> replayMedia(String mediaId, TenantRef tenant) {
         if (mediaId == null || mediaId.isBlank()) {
             return Optional.empty();
@@ -118,6 +118,7 @@ public class MediaUploadService implements UploadMediaUseCase {
         try {
             return mediaRepository
                     .findByIdForTenant(MediaId.parse(mediaId), tenant)
+                    .filter(media -> media.status() != MediaStatus.DELETED && media.status() != MediaStatus.PURGED)
                     .map(viewMapper::toView);
         } catch (IllegalArgumentException e) {
             return Optional.empty();

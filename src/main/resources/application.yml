@@ -55,6 +55,8 @@ spring:
     # current; they are what the prod profile uses.
     enabled: ${FLYWAY_ENABLED:false}
     locations: classpath:db/migration
+    # The database is shared: under the default name, two services would share one history.
+    table: storage_flyway_schema_history
     baseline-on-migrate: true
     baseline-version: 0
     validate-on-migrate: true

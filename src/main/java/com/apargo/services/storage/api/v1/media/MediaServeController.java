@@ -26,11 +26,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.servlet.HandlerMapping;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
@@ -53,6 +54,7 @@ public class MediaServeController {
 
     /** Bounded concurrency: unlimited streams off one disk is a DoS surface. */
     private static final int MAX_CONCURRENT_STREAMS = 32;
+    private static final String STREAM_PERMIT = MediaServeController.class.getName() + ".permit";
 
     private final StoragePort storage;
     private final MediaRepositoryPort mediaRepository;
@@ -100,19 +102,19 @@ public class MediaServeController {
             // 503 + Retry-After in the standard error wrapper, via the handler.
             throw new ServiceBusyException("all " + MAX_CONCURRENT_STREAMS + " stream permits in use");
         }
-        try {
-            // Not audited: a download is a read.
-            return rangeHeader == null
-                    ? full(media, object, etag)
-                    : partial(media, object, etag, rangeHeader);
-        } finally {
-            streamPermits.release();
-        }
+        // Released when the request is over, not on return: the file is sent after this method.
+        RequestContextHolder.currentRequestAttributes().registerDestructionCallback(
+                STREAM_PERMIT, streamPermits::release, RequestAttributes.SCOPE_REQUEST);
+
+        // Not audited: a download is a read.
+        return rangeHeader == null
+                ? full(media, object, etag)
+                : partial(media, object, etag, rangeHeader);
     }
 
     private ResponseEntity<Resource> full(Media media, StoragePort.StoredObject object, String etag) {
         InputStream stream = storage.read(media.storageKey());
-        return applyHeaders(ResponseEntity.ok(), media, object, etag)
+        return applyHeaders(ResponseEntity.ok(), media, etag)
                 .header(HttpHeaders.ACCEPT_RANGES, "bytes")
                 .contentLength(object.size().value())
                 .body(new InputStreamResource(stream));
@@ -126,8 +128,7 @@ public class MediaServeController {
         try {
             ranges = HttpRange.parseRanges(rangeHeader);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
-                    .header(HttpHeaders.CONTENT_RANGE, "bytes */" + total).build();
+            return rangeNotSatisfiable(total);
         }
         if (ranges.size() != 1) {
             // Multi-range responses need multipart/byteranges; no client needs it here.
@@ -136,14 +137,22 @@ public class MediaServeController {
         HttpRange range = ranges.get(0);
         long start = range.getRangeStart(total);
         long end = range.getRangeEnd(total);
+        if (start >= total) {
+            return rangeNotSatisfiable(total);
+        }
         int length = (int) Math.min(end - start + 1, Integer.MAX_VALUE);
 
         byte[] slice = storage.readRange(media.storageKey(), start, length);
-        return applyHeaders(ResponseEntity.status(HttpStatus.PARTIAL_CONTENT), media, object, etag)
+        return applyHeaders(ResponseEntity.status(HttpStatus.PARTIAL_CONTENT), media, etag)
                 .header(HttpHeaders.ACCEPT_RANGES, "bytes")
                 .header(HttpHeaders.CONTENT_RANGE, "bytes " + start + "-" + end + "/" + total)
                 .contentLength(slice.length)
                 .body(new ByteArrayResource(slice));
+    }
+
+    private static ResponseEntity<Resource> rangeNotSatisfiable(long total) {
+        return ResponseEntity.status(HttpStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+                .header(HttpHeaders.CONTENT_RANGE, "bytes */" + total).build();
     }
 
     private String buildETag(StoragePort.StoredObject object, Media media) {
@@ -154,19 +163,19 @@ public class MediaServeController {
     }
 
     private ResponseEntity.BodyBuilder applyHeaders(ResponseEntity.BodyBuilder builder, Media media,
-                                                    StoragePort.StoredObject object, String etag) {
-        String filename = media.originalFilename();
+                                                    String etag) {
         return builder
                 .eTag(etag)
                 // private: an intermediate proxy must not cache a tenant's document.
                 .cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePrivate())
-                .header(HttpHeaders.CONTENT_TYPE, object.contentType())
+                // The type found in the bytes at upload, never a guess from the file name.
+                .header(HttpHeaders.CONTENT_TYPE, media.contentType().detected())
                 .header("X-Content-Type-Options", "nosniff")
                 .header("Content-Security-Policy", "default-src 'none'")
                 // attachment: no uploaded file ever renders inline in a browser
                 // origin. This is the practical mitigation for stored XSS.
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
-                        .filename(URLEncoder.encode(filename, StandardCharsets.UTF_8), StandardCharsets.UTF_8)
+                        .filename(media.originalFilename(), StandardCharsets.UTF_8)
                         .build().toString());
     }
 

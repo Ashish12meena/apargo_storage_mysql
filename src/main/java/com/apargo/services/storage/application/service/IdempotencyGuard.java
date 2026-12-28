@@ -57,20 +57,34 @@ public class IdempotencyGuard {
                 log.info("replayed idempotent request for key {}", key);
                 return replayed.get();
             }
-            // The record survived but its media row did not — treat as a fresh
+            // The record survived but its file is gone — treat as a fresh
             // attempt rather than failing a legitimate retry.
             log.warn("idempotency record for key {} has no resolvable result; re-running", key);
         }
 
+        Recorded<T> recorded;
         try {
-            Recorded<T> recorded = action.get();
-            idempotency.complete(tenant, key, 201, recorded.mediaId());
-            return recorded.result();
+            recorded = action.get();
         } catch (RuntimeException e) {
-            // Deleted rather than marked FAILED: a failed attempt must not block a
-            // legitimate retry with the same key.
-            idempotency.fail(tenant, key, e.toString());
+            releaseKey(tenant, key, e);
             throw e;
+        }
+        try {
+            idempotency.complete(tenant, key, 201, recorded.mediaId());
+        } catch (RuntimeException e) {
+            // The file is stored: an error now would make the caller upload it a second time.
+            log.error("could not record the result for idempotency key {}; a retry would store the file again",
+                    key, e);
+        }
+        return recorded.result();
+    }
+
+    /** A failed attempt must not block a legitimate retry with the same key. */
+    private void releaseKey(TenantRef tenant, String key, RuntimeException cause) {
+        try {
+            idempotency.fail(tenant, key, cause.toString());
+        } catch (RuntimeException e) {
+            cause.addSuppressed(e);
         }
     }
 

@@ -39,24 +39,24 @@ Limits are the same for every tenant: 16 MB per file, 8 MB for an image. Changin
 possible with the local provider.
 
 **Idempotency.** Uploads must carry `X-Idempotency-Key`. `IdempotencyGuard` records it per tenant for
-24 hours with the media id, so that a repeat is answered from the first one. In a batch, file `n` uses
-`<key>:<n>`.
+24 hours with the media id. In a batch, file `n` uses `<key>:<n>`. A repeat of the same key:
+
+| First upload | Answer |
+|---|---|
+| Finished | Its result; nothing is stored again. If the file has been deleted since, the upload runs again |
+| Still running | 409, the caller may retry. After 5 minutes it counts as cut off by a stop, and the repeat runs |
+| Failed | The upload runs again |
+| Was for another file (name, type or size) | 409, never to be retried with that key |
 
 **`X-Quota-Policy: overdraft`** counts a file without refusing it when the quota is full. Messaging uses it
 so that a customer's attachment is never lost. It needs the scope `quota:overdraft`.
-
-## Known problems
-
-- A repeated `X-Idempotency-Key` is not recognised: the file is stored and counted again.
-- An outbox event being handled when the service stops is never picked up again.
-- The upload rate limit is shared by every tenant that comes through the same caller.
-- The `prod` profile cannot start: the migrations and the entities disagree on four column types.
 
 ## Read
 
 A response carries the media id and a link, never the storage key. The local provider's link is
 `/api/v1/media/serve/<key>`; S3 gives a signed link, or a CloudFront one. Serving checks that the key
-belongs to the tenant in the headers (none: 400), and always sends the file as an attachment.
+belongs to the tenant in the headers (none: 400), and always sends the file as an attachment, with the type
+detected at upload. At most 32 files are sent at once; more get 503.
 
 Another tenant's file is 404, not 403: a 403 would confirm that it exists.
 
@@ -89,7 +89,9 @@ There is no automatic provisioning: the organisation service sets both limits.
 | Record clean-up | 04:00 | Dispatched outbox rows after 7 days, expired idempotency records |
 
 Every job except the outbox takes a lease in `scheduler_lock`, so one running copy does the work. Outbox
-rows are claimed with `FOR UPDATE SKIP LOCKED`, so copies share them.
+rows are claimed with `FOR UPDATE SKIP LOCKED`, so copies share them. A claim lasts 10 minutes
+(`next_retry_at`): an event whose handling was cut off by a stop is then handled again, so handlers must
+accept the same event twice.
 
 ## Callers and rate limits
 
@@ -97,7 +99,8 @@ rows are claimed with `FOR UPDATE SKIP LOCKED`, so copies share them.
 `X-Internal-Api-Key`; each client has its own scopes. The key says who is calling, the `X-Org-Id` and
 `X-Project-Id` headers say for which tenant. With it off, every caller has every scope.
 
-Rate limits are token buckets in Redis. If Redis is down, requests pass.
+Rate limits are token buckets in Redis, per project. Uploads: 300 a minute per project, and 60 per user when
+`X-User-Id` is sent. If Redis is down, requests pass.
 
 ## Profile pictures
 
@@ -116,7 +119,8 @@ Not audited: reads, 4xx answers, repeated uploads and deletes that changed nothi
 ## Tables
 
 `media`, `upload_session`, `org_storage`, `project_storage`, `idempotency_record`, `outbox_event`,
-`scheduler_lock`. `media_audit` is no longer written; audit events replaced it.
+`scheduler_lock`. `media_audit` is no longer written; audit events replaced it. Migrations are recorded in
+`storage_flyway_schema_history`, because other services use the same database.
 
 ## Decisions
 
