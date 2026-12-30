@@ -297,6 +297,26 @@ The id is `{random}-{signature}.{ext}`; the signature is an HMAC of the random p
 (`profile-image.secret`), so ownership is checked without a table and the public link does not show the user id.
 `X-Idempotency-Key` is not used: a repeated upload only leaves one more small file.
 
+### `/api/v1/org/brand-assets` and `/api/v1/brand-assets` — organisations' logo and favicon
+
+Organisation scope: `X-Org-Id` only, no project, no quota, no `media` row, no table. The Organization service keeps
+which image is in use (`organization_branding.logo_url`, `logo_dark_url`, `favicon_url`); storage keeps the file as
+`brand-assets/{id}`.
+
+| Call | Caller | Result |
+|---|---|---|
+| `POST /api/v1/org/brand-assets` (multipart `type`, `file`) | the organisation in `X-Org-Id`, written by the gateway | `201` `{mediaId, url}` |
+| `GET /api/v1/brand-assets/{id}` | public | the image, cached for a day |
+| `DELETE /api/v1/org/brand-assets/{id}` | the organisation that uploaded it | `204`, also when already gone; another organisation's is `404` |
+
+| `type` | Formats, by content | Largest |
+|---|---|---|
+| `LOGO`, `LOGO_DARK` | JPG, PNG, WebP | 1 MB |
+| `FAVICON` | PNG, ICO | 200 KB |
+
+Another kind of image is a new line in `BrandAssetType`. SVG is refused: it can contain scripts and the links are
+public. The id is built like a profile picture's, signed with the organisation id (`brand-asset.secret`).
+
 ### `GET /api/v1/quota` — NEW
 
 `200` → `QuotaResponse` for the caller's own tenant. Today tenants cannot see their

@@ -2,13 +2,14 @@
 
 Keeps the files of every project (template headers, inbox attachments, campaign media, contact imports)
 and counts them against a storage quota per organisation and per project. It also keeps the users'
-profile pictures.
+profile pictures and the organisations' logos and favicons, which count against no quota.
 
 It does not send anything to WhatsApp, does not sign users in, and does not know whether an organisation
 or project exists: the gateway checks that before a request arrives.
 
 How it works inside: [architecture.md](src/main/resources/docs/architecture.md). Profile pictures for the
-frontend: [guide 119](docs/guide/119-profile-picture-frontend-guide.md).
+frontend: [guide 119](docs/guide/119-profile-picture-frontend-guide.md); logo and favicon:
+[guide 128](docs/guide/128-logo-and-favicon-frontend-guide.md).
 
 ## Requirements
 
@@ -24,7 +25,7 @@ defaults in `application*.yml`. [.env.example](.env.example) lists every variabl
 | Variable | Needed for |
 |---|---|
 | `REDIS_PASSWORD`, `EUREKA_PASSWORD` | Rate limits; being found by the other services |
-| `PROFILE_IMAGE_SECRET`, `PROFILE_IMAGE_BASE_URL` | Profile pictures. Without both, upload and delete answer 503 |
+| `PROFILE_IMAGE_SECRET`, `PROFILE_IMAGE_BASE_URL` | Profile pictures, logos and favicons. Without both, their upload and delete answer 503 |
 | `STORAGE_PROVIDER` | `local` (default, files under `LOCAL_STORAGE_ROOT`) or `s3` with `S3_BUCKET` |
 | `STORAGE_SERVICE_URL` | The start of every file link with the local provider. The other services open these links |
 | `INTERNAL_API_AUTH_ENABLED` | **Off by default: anyone who can reach the port can use every route, `/internal/**` included.** Turning it on needs a key for every client listed under `security.clients` |
@@ -73,6 +74,7 @@ Port 8030. Swagger: `/swagger-ui.html`.
 | `/api/v1/media/uploads/**` | Direct upload to S3. Off |
 | `GET /api/v1/quota` | The project's usage and limit |
 | `/api/v1/profile-images` | Profile pictures |
+| `/api/v1/org/brand-assets`, `GET /api/v1/brand-assets/{id}` | An organisation's logo and favicon; the second is public |
 | `/internal/quota/**`, `DELETE /internal/media/**` | Set quotas; remove every file of a project or organisation |
 | `/actuator/health`, `/actuator/prometheus` | Health and metrics |
 

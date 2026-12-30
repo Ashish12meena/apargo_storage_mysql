@@ -320,6 +320,15 @@ subnet in production.
 
 Without the first two, profile picture upload and delete answer `503`; the rest of the service works.
 
+### `brand-asset.*`
+
+| Property | Variable | Notes |
+|---|---|---|
+| `secret` | `BRAND_ASSET_SECRET`, else `PROFILE_IMAGE_SECRET` | ≥32 characters. Changing it keeps images visible, but the older ones can no longer be deleted |
+| `base-url` | `BRAND_ASSET_BASE_URL`, else `PROFILE_IMAGE_BASE_URL` | Public address of the API gateway; every link starts with it and is stored by the Organization service |
+
+Without them, brand image upload and delete answer `503`. Sizes and formats are per type, in `BrandAssetType`.
+
 ### `rate-limit.*`
 
 ```yaml
@@ -333,6 +342,8 @@ rate-limit:
     serve-per-project:  { capacity: 500,  refill-tokens: 500,  refill-period: PT1M }
     profile-image-upload-per-user: { capacity: 10, refill-tokens: 10, refill-period: PT1H }
     profile-image-delete-per-user: { capacity: 30, refill-tokens: 30, refill-period: PT1H }
+    brand-asset-upload-per-org: { capacity: 20, refill-tokens: 20, refill-period: PT1H }
+    brand-asset-delete-per-org: { capacity: 60, refill-tokens: 60, refill-period: PT1H }
     anonymous-per-ip:   { capacity: 20,   refill-tokens: 20,   refill-period: PT1M }
   bandwidth-bytes-per-minute:
     upload-per-org: 5368709120

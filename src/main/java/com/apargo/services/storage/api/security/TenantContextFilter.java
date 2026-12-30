@@ -48,6 +48,8 @@ public class TenantContextFilter extends OncePerRequestFilter {
         return path.startsWith("/actuator")
                 || path.startsWith(ApiPaths.INTERNAL)      // handled by InternalCallerFilter
                 || ProfileImageUserFilter.covers(path)     // user scope, no tenant
+                || BrandAssetOrgFilter.covers(path)        // organisation scope, no project
+                || BrandAssetOrgFilter.coversPublic(path)
                 || path.startsWith("/swagger-ui")
                 || path.startsWith("/v3/api-docs");
     }

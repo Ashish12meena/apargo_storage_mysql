@@ -19,6 +19,12 @@ public final class ApiPaths {
     /** Users' profile pictures: user scope, no organisation or project. Links to it are stored by Auth. */
     public static final String PROFILE_IMAGES = API_V1 + "/profile-images";
 
+    /** Upload and delete of an organisation's brand images (logo, favicon): organisation scope, no project. */
+    public static final String ORG_BRAND_ASSETS = API_V1 + "/org/brand-assets";
+
+    /** Showing a brand image, public. Links to it are stored by the Organization service, so it may not move. */
+    public static final String BRAND_ASSETS = API_V1 + "/brand-assets";
+
     /** FROZEN — persisted downstream. */
     public static final String MEDIA_SERVE = MEDIA + "/serve";
 

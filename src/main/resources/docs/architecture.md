@@ -108,6 +108,14 @@ User scope: no tenant, quota or table. The id is `<random>-<signature>.<ext>`, s
 the service can check the owner without a row and the public link does not show who it is. Auth stores which
 picture a user has.
 
+## Brand images
+
+An organisation's logo and favicon, built the same way: organisation scope, no project, quota or table, and the id
+is signed with the organisation id. Upload and delete are under `/api/v1/org/brand-assets`; the public link is
+`/api/v1/brand-assets/{id}`, because the sign-in page shows it. The Organization service stores the link. Without a
+table, a file that was uploaded but never saved there cannot be found; small sizes and 20 uploads an hour per
+organisation keep that small.
+
 ## Audit events
 
 Business changes go to Kafka (`apargo.audit.events`) after commit. Failing to publish never fails a request;

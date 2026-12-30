@@ -1,6 +1,7 @@
 package com.apargo.services.storage.infrastructure.ratelimit;
 
 import com.apargo.services.storage.api.error.ErrorResponseWriter;
+import com.apargo.services.storage.api.security.BrandAssetOrgFilter;
 import com.apargo.services.storage.api.security.ProfileImageUserFilter;
 import com.apargo.services.storage.api.security.TenantContext;
 import com.apargo.services.storage.api.security.TenantPrincipal;
@@ -56,10 +57,11 @@ public class RateLimitFilter extends OncePerRequestFilter {
         // only identity it carries is that service's client id, so all tenants would share one bucket. The file
         // count and request size limits bound it instead.
         String path = request.getRequestURI();
-        // Public profile images arrive through the gateway, so every viewer has the gateway's IP here and
+        // Public profile and brand images arrive through the gateway, so every viewer has the gateway's IP here and
         // would share one bucket. The gateway limits them per real client IP.
         return path.startsWith("/actuator") || path.startsWith(ApiPaths.MEDIA_UPLOAD_BATCH)
-                || (ProfileImageUserFilter.covers(path) && ProfileImageUserFilter.isRead(request));
+                || (ProfileImageUserFilter.covers(path) && ProfileImageUserFilter.isRead(request))
+                || BrandAssetOrgFilter.coversPublic(path);
     }
 
     @Override
@@ -116,6 +118,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if (ProfileImageUserFilter.covers(path)) {
             return "DELETE".equals(method) ? "profile-image-delete-per-user" : "profile-image-upload-per-user";
         }
+        if (BrandAssetOrgFilter.covers(path)) {
+            return "DELETE".equals(method) ? "brand-asset-delete-per-org" : "brand-asset-upload-per-org";
+        }
         if (path.startsWith(ApiPaths.MEDIA_SERVE)) {
             return "serve-per-project";
         }
@@ -140,6 +145,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private String resolveKey(HttpServletRequest request, String ruleName) {
         if (request.getAttribute(ProfileImageUserFilter.USER_ID) instanceof Long userId) {
             return "u:" + userId + ":" + ruleName;
+        }
+        if (request.getAttribute(BrandAssetOrgFilter.ORG_ID) instanceof Long orgId) {
+            return "o:" + orgId + ":" + ruleName;
         }
         TenantPrincipal principal = TenantContext.getOrNull();
         if (principal == null) {

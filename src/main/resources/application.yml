@@ -231,6 +231,13 @@ profile-image:
   base-url: ${PROFILE_IMAGE_BASE_URL:}
   max-bytes: ${PROFILE_IMAGE_MAX_BYTES:2097152}   # 2 MB
 
+# Organisations' logo, favicon and similar (/api/v1/org/brand-assets): organisation scope, no quota, no table.
+# Uses the profile picture settings unless it has its own. Sizes and formats are per type, in BrandAssetType.
+brand-asset:
+  secret: ${BRAND_ASSET_SECRET:${PROFILE_IMAGE_SECRET:}}
+  # Every image link starts with it and is stored by the Organization service.
+  base-url: ${BRAND_ASSET_BASE_URL:${PROFILE_IMAGE_BASE_URL:}}
+
 quota:
   upload-session-ttl: PT30M
   delete-grace-period: P7D
@@ -343,6 +350,9 @@ rate-limit:
     # Profile pictures count against no quota, so the number of uploads is what bounds them.
     profile-image-upload-per-user: { capacity: 10, refill-tokens: 10, refill-period: PT1H }
     profile-image-delete-per-user: { capacity: 30, refill-tokens: 30, refill-period: PT1H }
+    # Brand images count against no quota either.
+    brand-asset-upload-per-org: { capacity: 20, refill-tokens: 20, refill-period: PT1H }
+    brand-asset-delete-per-org: { capacity: 60, refill-tokens: 60, refill-period: PT1H }
     anonymous-per-ip:   { capacity: 20,   refill-tokens: 20,   refill-period: PT1M }
   bandwidth-bytes-per-minute:
     upload-per-org: 5368709120
