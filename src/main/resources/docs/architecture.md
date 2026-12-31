@@ -111,7 +111,8 @@ picture a user has.
 ## Brand images
 
 An organisation's logo and favicon, built the same way: organisation scope, no project, quota or table, and the id
-is signed with the organisation id. Upload and delete are under `/api/v1/org/brand-assets`; the public link is
+is signed with the organisation id. Upload and delete are under `/api/v1/org/brand-assets`,
+or `/api/v1/system/brand-assets` for the platform's own images (signed with id 0); the public link is
 `/api/v1/brand-assets/{id}`, because the sign-in page shows it. The Organization service stores the link. Without a
 table, a file that was uploaded but never saved there cannot be found; small sizes and 20 uploads an hour per
 organisation keep that small.

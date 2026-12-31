@@ -66,6 +66,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 class BrandAssetApiTest {
 
     private static final String ORG_PATH = "/api/v1/org/brand-assets";
+    private static final String SYSTEM_PATH = "/api/v1/system/brand-assets";
     private static final String PUBLIC_PATH = "/api/v1/brand-assets";
     private static final String GATEWAY_KEY = "gateway-test-key-0123456789abcdefghijkl";
     private static final String CONTACT_KEY = "contact-test-key-0123456789abcdefghijkl";
@@ -222,6 +223,40 @@ class BrandAssetApiTest {
         mvc.perform(get(PUBLIC_PATH + "/" + id)).andExpect(status().isNotFound());
     }
 
+    private ResultActions postPlatform(String type, byte[] bytes) throws Exception {
+        return mvc.perform(multipart(SYSTEM_PATH).file(new MockMultipartFile("file", "logo.png", "image/png", bytes))
+                .param("type", type));
+    }
+
+    @Test
+    void thePlatformHasItsOwnImagesWithoutAnOrganisation() throws Exception {
+        byte[] png = image("png");
+        JsonNode data = new ObjectMapper().readTree(postPlatform("LOGO", png).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString()).get("data");
+        String id = data.get("mediaId").asText();
+
+        assertThat(data.get("url").asText()).isEqualTo("https://api.example.test" + PUBLIC_PATH + "/" + id);
+        verify(limiter).tryConsume(eq("o:0:brand-asset-upload-per-org"), eq(1L), any());
+        mvc.perform(get(PUBLIC_PATH + "/" + id)).andExpect(status().isOk()).andExpect(content().bytes(png));
+        postPlatform("FAVICON", image("jpg")).andExpect(status().isUnsupportedMediaType());
+
+        mvc.perform(delete(SYSTEM_PATH + "/" + id)).andExpect(status().isNoContent());
+        assertThat(stored()).isEmpty();
+    }
+
+    @Test
+    void thePlatformAndAnOrganisationCannotDeleteEachOthersImages() throws Exception {
+        String orgImage = upload(5, "LOGO", image("png")).get("mediaId").asText();
+        String platformImage = new ObjectMapper().readTree(postPlatform("LOGO", image("png"))
+                .andReturn().getResponse().getContentAsString()).get("data").get("mediaId").asText();
+
+        // An organisation header does not change whose images the system path acts on.
+        mvc.perform(delete(SYSTEM_PATH + "/" + orgImage).header("X-Org-Id", "5")).andExpect(status().isNotFound());
+        mvc.perform(delete(ORG_PATH + "/" + platformImage).header("X-Org-Id", "5")).andExpect(status().isNotFound());
+        mvc.perform(delete(ORG_PATH + "/" + platformImage).header("X-Org-Id", "0")).andExpect(status().isBadRequest());
+        assertThat(stored()).hasSize(2);
+    }
+
     @Test
     void anIdThatIsNotOursReachesNoFile() throws Exception {
         Files.createDirectories(root.resolve("org-5/proj-12"));
@@ -253,6 +288,7 @@ class BrandAssetApiTest {
 
         mvc.perform(get(PUBLIC_PATH + "/" + id)).andExpect(status().isOk());
         post(5, "LOGO", image("png")).andExpect(status().isUnauthorized());
+        postPlatform("LOGO", image("png")).andExpect(status().isUnauthorized());
         mvc.perform(delete(ORG_PATH + "/" + id).header("X-Org-Id", "5").header("X-Internal-Api-Key", CONTACT_KEY))
                 .andExpect(status().isForbidden());
         mvc.perform(delete(ORG_PATH + "/" + id).header("X-Org-Id", "5").header("X-Internal-Api-Key", GATEWAY_KEY))

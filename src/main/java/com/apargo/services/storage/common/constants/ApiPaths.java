@@ -22,6 +22,9 @@ public final class ApiPaths {
     /** Upload and delete of an organisation's brand images (logo, favicon): organisation scope, no project. */
     public static final String ORG_BRAND_ASSETS = API_V1 + "/org/brand-assets";
 
+    /** The same for the platform's own look: system scope, no organisation header. */
+    public static final String SYSTEM_BRAND_ASSETS = API_V1 + "/system/brand-assets";
+
     /** Showing a brand image, public. Links to it are stored by the Organization service, so it may not move. */
     public static final String BRAND_ASSETS = API_V1 + "/brand-assets";
 

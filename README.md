@@ -74,7 +74,7 @@ Port 8030. Swagger: `/swagger-ui.html`.
 | `/api/v1/media/uploads/**` | Direct upload to S3. Off |
 | `GET /api/v1/quota` | The project's usage and limit |
 | `/api/v1/profile-images` | Profile pictures |
-| `/api/v1/org/brand-assets`, `GET /api/v1/brand-assets/{id}` | An organisation's logo and favicon; the second is public |
+| `/api/v1/org/brand-assets`, `/api/v1/system/brand-assets`, `GET /api/v1/brand-assets/{id}` | Logo and favicon of an organisation and of the platform; the last is public |
 | `/internal/quota/**`, `DELETE /internal/media/**` | Set quotas; remove every file of a project or organisation |
 | `/actuator/health`, `/actuator/prometheus` | Health and metrics |
 

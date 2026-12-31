@@ -57,7 +57,7 @@ abstract class OwnerHeaderFilter extends OncePerRequestFilter {
                 return;
             }
         }
-        Long ownerId = positiveId(request.getHeader(ownerHeader));
+        Long ownerId = ownerId(request);
         if (ownerId == null) {
             errorWriter.write(request, response, ErrorCode.BAD_REQUEST,
                     "Missing or invalid header '" + ownerHeader + "'");
@@ -65,6 +65,11 @@ abstract class OwnerHeaderFilter extends OncePerRequestFilter {
         }
         request.setAttribute(ownerAttribute, ownerId);
         chain.doFilter(request, response);
+    }
+
+    /** The owner's id; null = missing or invalid, answered with 400. */
+    protected Long ownerId(HttpServletRequest request) {
+        return positiveId(request.getHeader(ownerHeader));
     }
 
     private static Long positiveId(String raw) {

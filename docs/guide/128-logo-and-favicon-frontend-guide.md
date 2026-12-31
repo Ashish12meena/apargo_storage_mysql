@@ -37,6 +37,16 @@ fields: type = LOGO, file = <the image>
 DELETE /api/v1/org/brand-assets/{old mediaId}      → 204
 ```
 
+## Platform logo and favicon (system panel)
+
+The same steps, with these paths and without `X-Org-Id`. Permission: `system.organizations.update`.
+
+| Step | Call |
+|---|---|
+| Upload | `POST /api/v1/system/brand-assets` |
+| Save the `url` | `PUT /api/v1/system/branding/platform` |
+| Delete the old image | `DELETE /api/v1/system/brand-assets/{old mediaId}` |
+
 ## Types
 
 | `type` | Use | Formats | Largest |

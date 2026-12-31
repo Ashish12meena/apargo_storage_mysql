@@ -34,7 +34,8 @@ import org.springframework.web.filter.CorsFilter;
  *   3 InternalCallerFilter   guards /internal/**
  *   4 TenantContextFilter    authenticated principal for /api/**
  *   4 ProfileImageUserFilter the acting user for /api/v1/profile-images (no tenant)
- *   4 BrandAssetOrgFilter    the owning organisation for /api/v1/org/brand-assets (no project)
+ *   4 BrandAssetOrgFilter    the owning organisation for /api/v1/org/brand-assets (no project),
+ *                            the platform for /api/v1/system/brand-assets
  *   5 RateLimitFilter        keys on the authenticated tenant, not a spoofable header
  * </pre>
  *

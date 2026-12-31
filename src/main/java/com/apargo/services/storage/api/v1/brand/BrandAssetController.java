@@ -31,8 +31,8 @@ import java.net.URI;
 import java.time.Duration;
 
 /**
- * An organisation's logo, favicon and similar images. Upload and delete are organisation scope, without a project
- * ({@link BrandAssetOrgFilter}); the gateway checks the permission. Reading has its own path and is public: the
+ * The logo, favicon and similar images of an organisation, or of the platform. Upload and delete are organisation
+ * or system scope, without a project ({@link BrandAssetOrgFilter}); the gateway checks the permission. Reading has its own path and is public: the
  * sign-in page and {@code <img>} tags send no token, and the id cannot be guessed.
  */
 @RestController
@@ -49,9 +49,11 @@ public class BrandAssetController {
         this.properties = properties;
     }
 
-    @PostMapping(path = ApiPaths.ORG_BRAND_ASSETS, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(path = {ApiPaths.ORG_BRAND_ASSETS, ApiPaths.SYSTEM_BRAND_ASSETS},
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Upload a brand image",
-            description = "Not counted against any quota. Send url to PUT /api/v1/organizations/branding.")
+            description = "Not counted against any quota. Send url to PUT /api/v1/organizations/branding, or to "
+                    + "PUT /api/v1/system/branding/platform for the platform's own images.")
     public ResponseEntity<ApiResponse<BrandAssetResponse>> upload(
             @RequestAttribute(BrandAssetOrgFilter.ORG_ID) Long orgId,
             @RequestParam("type") BrandAssetType type,
@@ -78,8 +80,8 @@ public class BrandAssetController {
                 .body(new InputStreamResource(asset.content()));
     }
 
-    @DeleteMapping(ApiPaths.ORG_BRAND_ASSETS + "/{assetId}")
-    @Operation(summary = "Delete one of the organisation's own brand images")
+    @DeleteMapping({ApiPaths.ORG_BRAND_ASSETS + "/{assetId}", ApiPaths.SYSTEM_BRAND_ASSETS + "/{assetId}"})
+    @Operation(summary = "Delete one of the organisation's (or the platform's) own brand images")
     public ResponseEntity<Void> delete(@RequestAttribute(BrandAssetOrgFilter.ORG_ID) Long orgId,
                                        @PathVariable String assetId) {
         service.delete(orgId, assetId);

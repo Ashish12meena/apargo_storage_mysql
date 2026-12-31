@@ -308,6 +308,7 @@ which image is in use (`organization_branding.logo_url`, `logo_dark_url`, `favic
 | `POST /api/v1/org/brand-assets` (multipart `type`, `file`) | the organisation in `X-Org-Id`, written by the gateway | `201` `{mediaId, url}` |
 | `GET /api/v1/brand-assets/{id}` | public | the image, cached for a day |
 | `DELETE /api/v1/org/brand-assets/{id}` | the organisation that uploaded it | `204`, also when already gone; another organisation's is `404` |
+| `POST /api/v1/system/brand-assets`, `DELETE /api/v1/system/brand-assets/{id}` | a system user, checked by the gateway; no `X-Org-Id` | the same for the platform's own images (`platform_branding`); an organisation's image is `404` here |
 
 | `type` | Formats, by content | Largest |
 |---|---|---|
@@ -315,7 +316,8 @@ which image is in use (`organization_branding.logo_url`, `logo_dark_url`, `favic
 | `FAVICON` | PNG, ICO | 200 KB |
 
 Another kind of image is a new line in `BrandAssetType`. SVG is refused: it can contain scripts and the links are
-public. The id is built like a profile picture's, signed with the organisation id (`brand-asset.secret`).
+public. The id is built like a profile picture's, signed with the organisation id, 0 for the
+platform (`brand-asset.secret`).
 
 ### `GET /api/v1/quota` — NEW
 
